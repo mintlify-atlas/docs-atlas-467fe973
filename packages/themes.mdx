@@ -1,0 +1,158 @@
+---
+title: "@carbon/themes"
+description: Color design tokens for Carbon's four built-in themes — White, Gray 10, Gray 90, and Gray 100.
+---
+
+`@carbon/themes` provides the color design token system for the Carbon Design
+System. It ships four built-in themes and exposes a full token map for each,
+along with component-level token overrides.
+
+**Current version:** `11.70.0`
+
+## Installation
+
+<CodeGroup>
+
+```bash npm
+npm install @carbon/themes
+```
+
+```bash yarn
+yarn add @carbon/themes
+```
+
+```bash pnpm
+pnpm add @carbon/themes
+```
+
+</CodeGroup>
+
+## Available themes
+
+| Name | Export | Appearance |
+| ---- | ------ | ---------- |
+| White | `white` | Light — pure white background |
+| Gray 10 | `g10` | Light — subtle gray background |
+| Gray 90 | `g90` | Dark — dark gray background |
+| Gray 100 | `g100` | Dark — near-black background |
+
+## Using themes in JavaScript
+
+All four themes are exported as plain objects where each key is a token name and
+the value is the resolved color hex string or rgba value.
+
+```js
+import { white, g10, g90, g100, themes } from '@carbon/themes';
+
+// Access a single token from the White theme
+console.log(white.background); // '#ffffff'
+console.log(white.textPrimary); // '#161616'
+
+// Access via the `themes` map
+console.log(themes.g100.background); // '#161616'
+```
+
+### Token categories
+
+Each theme exports tokens across these categories:
+
+| Category | Example tokens |
+| -------- | -------------- |
+| Background | `background`, `backgroundInverse`, `backgroundBrand`, `backgroundActive`, `backgroundHover`, `backgroundSelected` |
+| Layer | `layer01`, `layer02`, `layer03`, `layerHover01`, `layerSelected01` |
+| Layer accent | `layerAccent01`, `layerAccentActive01`, `layerAccentHover01` |
+| Field | `field01`, `field02`, `fieldHover01` |
+| Border | `borderStrong01`, `borderSubtle01`, `borderInteractive` |
+| Text | `textPrimary`, `textSecondary`, `textPlaceholder`, `textDisabled`, `textInverse` |
+| Link | `linkPrimary`, `linkPrimaryHover`, `linkSecondary`, `linkVisited` |
+| Icon | `iconPrimary`, `iconSecondary`, `iconDisabled`, `iconInverse` |
+| Support | `supportError`, `supportWarning`, `supportSuccess`, `supportInfo` |
+| Focus | `focus`, `focusInset`, `focusInverse` |
+| Overlay | `overlay` |
+| Toggle | `toggleOff` |
+| Button | `buttonPrimary`, `buttonSecondary`, `buttonTertiary`, `buttonDanger` |
+| Skeleton | `skeletonBackground`, `skeletonElement` |
+| AI | `aiInnerShadow`, `aiAuraStart`, `aiAuraEnd` |
+
+### Component-level token overrides
+
+`@carbon/themes` also exports component-specific token maps for fine-grained
+overrides:
+
+```js
+import {
+  buttonTokens,
+  tagTokens,
+  notificationTokens,
+  statusTokens,
+  contentSwitcherTokens,
+} from '@carbon/themes';
+```
+
+## Using themes in Sass
+
+### Setting the active theme
+
+Import the `themes` map and pass it as the `$theme` configuration variable:
+
+```scss
+@use '@carbon/themes/scss/themes';
+@use '@carbon/themes' with (
+  $theme: themes.$g100
+);
+```
+
+### Accessing tokens as Sass variables
+
+After configuring the theme, every token is available as a Sass variable under
+the `themes` module namespace, or via the `theme` module from `@carbon/styles`:
+
+```scss
+@use '@carbon/themes';
+
+.my-element {
+  background: themes.$background;
+  color: themes.$text-primary;
+}
+```
+
+### Dynamic theme switching with CSS custom properties
+
+Carbon emits all tokens as CSS custom properties (e.g. `--cds-background`).
+You can switch themes at runtime by changing the class on a parent element:
+
+```scss
+@use '@carbon/themes/scss/themes';
+@use '@carbon/themes/scss/theme';
+
+// Emit White theme as default
+@include theme.add-component-tokens(themes.$white);
+
+// Override to g100 inside a .dark-mode wrapper
+.dark-mode {
+  @include theme.add-component-tokens(themes.$g100);
+}
+```
+
+## Real token values — White theme sample
+
+The following shows a subset of resolved White theme tokens:
+
+```js
+import { white } from '@carbon/themes';
+
+white.colorScheme;       // 'light'
+white.background;        // '#ffffff'
+white.backgroundInverse; // '#393939'
+white.backgroundBrand;   // '#0f62fe'
+white.layer01;           // '#f4f4f4'
+white.layer02;           // '#ffffff'
+white.textPrimary;       // '#161616'
+white.textSecondary;     // '#525252'
+white.borderInteractive; // '#0f62fe'
+white.focus;             // '#0f62fe'
+white.supportError;      // '#da1e28'
+white.supportSuccess;    // '#24a148'
+white.supportWarning;    // '#f1c21b'
+white.supportInfo;       // '#0043ce'
+```

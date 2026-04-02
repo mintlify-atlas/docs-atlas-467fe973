@@ -1,0 +1,177 @@
+---
+title: "@carbon/layout"
+description: Spacing scale, breakpoint definitions, container sizes, and unit-conversion utilities for the Carbon Design System.
+---
+
+`@carbon/layout` provides the foundational measurement system for the Carbon
+Design System: the spacing scale, breakpoint definitions, container sizes,
+fluid spacing, and unit-conversion utilities. It is consumed by `@carbon/grid`,
+`@carbon/type`, and `@carbon/styles`.
+
+**Current version:** `11.50.0`
+
+## Installation
+
+<CodeGroup>
+
+```bash npm
+npm install @carbon/layout
+```
+
+```bash yarn
+yarn add @carbon/layout
+```
+
+```bash pnpm
+pnpm add @carbon/layout
+```
+
+</CodeGroup>
+
+<Note>
+  `@carbon/layout` does not include a grid implementation. For grid layouts use
+  [`@carbon/grid`](/packages/grid).
+</Note>
+
+## Spacing scale
+
+The spacing scale is built on an 8px mini-unit. Each step is a multiple or
+fraction of that unit.
+
+| Token | Value | px | rem |
+| ----- | ----- | -- | --- |
+| `spacing-01` | `spacing01` | 2px | 0.125rem |
+| `spacing-02` | `spacing02` | 4px | 0.25rem |
+| `spacing-03` | `spacing03` | 8px | 0.5rem |
+| `spacing-04` | `spacing04` | 12px | 0.75rem |
+| `spacing-05` | `spacing05` | 16px | 1rem |
+| `spacing-06` | `spacing06` | 24px | 1.5rem |
+| `spacing-07` | `spacing07` | 32px | 2rem |
+| `spacing-08` | `spacing08` | 40px | 2.5rem |
+| `spacing-09` | `spacing09` | 48px | 3rem |
+| `spacing-10` | `spacing10` | 64px | 4rem |
+| `spacing-11` | `spacing11` | 80px | 5rem |
+| `spacing-12` | `spacing12` | 96px | 6rem |
+| `spacing-13` | `spacing13` | 160px | 10rem |
+
+## Container sizes
+
+Predefined component height tokens:
+
+| Token | Value |
+| ----- | ----- |
+| `container01` | 24px (1.5rem) |
+| `container02` | 32px (2rem) |
+| `container03` | 40px (2.5rem) |
+| `container04` | 48px (3rem) |
+| `container05` | 64px (4rem) |
+| `sizeXSmall` | 24px |
+| `sizeSmall` | 32px |
+| `sizeMedium` | 40px |
+| `sizeLarge` | 48px |
+| `sizeXLarge` | 64px |
+| `size2XLarge` | 80px |
+
+## Icon sizes
+
+| Token | Value |
+| ----- | ----- |
+| `iconSize01` | 1rem (16px) |
+| `iconSize02` | 1.25rem (20px) |
+
+## Fluid spacing
+
+Viewport-relative spacing for responsive layouts:
+
+| Token | Value |
+| ----- | ----- |
+| `fluidSpacing01` | 0 |
+| `fluidSpacing02` | 2vw |
+| `fluidSpacing03` | 5vw |
+| `fluidSpacing04` | 10vw |
+
+## Breakpoints
+
+Five named breakpoints define Carbon's responsive grid:
+
+| Name | Width | Columns | Margin |
+| ---- | ----- | ------- | ------ |
+| `sm` | 320px (20rem) | 4 | 0 |
+| `md` | 672px (42rem) | 8 | 16px |
+| `lg` | 1056px (66rem) | 16 | 16px |
+| `xlg` | 1312px (82rem) | 16 | 16px |
+| `max` | 1584px (99rem) | 16 | 24px |
+
+## JavaScript API
+
+```js
+import {
+  // Spacing
+  spacing01, spacing02, spacing03, spacing04, spacing05,
+  spacing06, spacing07, spacing08, spacing09, spacing10,
+  spacing11, spacing12, spacing13,
+  spacing, // array of all spacing values
+
+  // Containers
+  container01, container02, container03, container04, container05,
+  sizeXSmall, sizeSmall, sizeMedium, sizeLarge, sizeXLarge, size2XLarge,
+
+  // Breakpoints
+  breakpoints,
+  breakpointUp,
+  breakpointDown,
+  breakpoint,
+
+  // Unit conversion
+  rem,
+  em,
+  px,
+  baseFontSize, // 16
+
+  // Mini-unit
+  miniUnit,     // 8
+  miniUnits,    // (count) => rem(8 * count)
+} from '@carbon/layout';
+
+// Examples
+spacing05;          // '1rem'
+container03;        // '2.5rem'
+breakpoints.md;     // { width: '42rem', columns: 8, margin: '1rem' }
+rem(32);            // '2rem'
+miniUnits(4);       // '2rem'
+breakpointUp('md'); // '@media (min-width: 42rem)'
+```
+
+## Sass API
+
+```scss
+@use '@carbon/layout';
+@use '@carbon/layout/scss/spacing';
+@use '@carbon/layout/scss/breakpoint';
+@use '@carbon/layout/scss/convert';
+
+// Spacing variables
+.card {
+  padding: layout.$spacing-05;       // 1rem
+  margin-bottom: layout.$spacing-07; // 2rem
+}
+
+// Breakpoint media query
+.sidebar {
+  display: none;
+
+  @include breakpoint.breakpoint('md') {
+    display: block;
+  }
+}
+
+// Unit conversion
+.element {
+  width: convert.rem(320px); // 20rem
+}
+```
+
+### Spacing variable names in Sass
+
+Sass variables use hyphenated names: `$spacing-01` through `$spacing-13`,
+`$container-01` through `$container-05`.

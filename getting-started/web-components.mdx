@@ -1,0 +1,251 @@
+---
+title: "Web Components"
+description: "Get started with @carbon/web-components — framework-agnostic web components for the Carbon Design System."
+---
+
+`@carbon/web-components` is the web components implementation of the Carbon Design System. It is built with [Lit](https://lit.dev/) and works in any environment that supports the Custom Elements standard — vanilla HTML, React, Vue, Angular, and more.
+
+All `@carbon/web-components` elements use the `cds-` prefix (for example, `<cds-button>`).
+
+## Prerequisites
+
+- Node.js with npm, Yarn, or pnpm
+- A project with a module bundler, or a browser that supports ES modules
+
+<Steps>
+
+<Step title="Install @carbon/web-components">
+
+<CodeGroup>
+
+```bash npm
+npm install @carbon/web-components
+```
+
+```bash yarn
+yarn add @carbon/web-components
+```
+
+```bash pnpm
+pnpm add @carbon/web-components
+```
+
+</CodeGroup>
+
+</Step>
+
+<Step title="Import component modules">
+
+Import individual component modules before using them in your markup. Each component is a separate module under `@carbon/web-components/es/components/`.
+
+```javascript
+import '@carbon/web-components/es/components/button/index.js';
+```
+
+To import all components at once:
+
+```javascript
+import '@carbon/web-components/es/index.js';
+```
+
+<Tip>
+  Import individual components rather than the full bundle to keep your
+  JavaScript bundle size smaller.
+</Tip>
+
+</Step>
+
+<Step title="Use components in your markup">
+
+Once the module is imported, use the custom element like any native HTML element:
+
+```html
+<cds-button>Click me</cds-button>
+```
+
+</Step>
+
+</Steps>
+
+## Usage examples
+
+### Vanilla HTML
+
+A complete standalone HTML page using Carbon web components via ES module imports:
+
+```html index.html
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Carbon Web Components</title>
+    <script type="module">
+      import '@carbon/web-components/es/components/button/index.js';
+      import '@carbon/web-components/es/components/dropdown/index.js';
+    </script>
+  </head>
+  <body>
+    <cds-button kind="primary">Primary action</cds-button>
+    <cds-button kind="secondary">Secondary action</cds-button>
+  </body>
+</html>
+```
+
+### Dropdown example
+
+```html
+<cds-dropdown trigger-content="Select an item">
+  <cds-dropdown-item value="all">Option 1</cds-dropdown-item>
+  <cds-dropdown-item value="cloudFoundry">Option 2</cds-dropdown-item>
+  <cds-dropdown-item value="staging">Option 3</cds-dropdown-item>
+  <cds-dropdown-item value="dea">Option 4</cds-dropdown-item>
+  <cds-dropdown-item value="router">Option 5</cds-dropdown-item>
+</cds-dropdown>
+```
+
+Import the dropdown modules first:
+
+```javascript
+import '@carbon/web-components/es/components/dropdown/dropdown.js';
+import '@carbon/web-components/es/components/dropdown/dropdown-item.js';
+```
+
+## CDN usage
+
+CDN artifacts are available starting from `v1.16.0`. Add script tags directly to your HTML page — no build step required.
+
+```html
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <script
+      type="module"
+      src="https://1.www.s81c.com/common/carbon/web-components/version/v2.24.0/dropdown.min.js"
+    ></script>
+    <style>
+      /* Hide custom elements until they are defined */
+      cds-dropdown:not(:defined),
+      cds-dropdown-item:not(:defined) {
+        visibility: hidden;
+      }
+    </style>
+  </head>
+  <body>
+    <cds-dropdown trigger-content="Select an item">
+      <cds-dropdown-item value="all">Option 1</cds-dropdown-item>
+      <cds-dropdown-item value="cloudFoundry">Option 2</cds-dropdown-item>
+      <cds-dropdown-item value="staging">Option 3</cds-dropdown-item>
+      <cds-dropdown-item value="dea">Option 4</cds-dropdown-item>
+      <cds-dropdown-item value="router">Option 5</cds-dropdown-item>
+    </cds-dropdown>
+  </body>
+</html>
+```
+
+<Note>
+  The `:not(:defined)` CSS rule hides custom elements until they have been
+  registered and upgraded by the browser, preventing a flash of unstyled
+  content.
+</Note>
+
+## Using with frameworks
+
+### React
+
+Use `@carbon/web-components` in a React project by importing the component modules and using the custom element tags in JSX.
+
+```tsx App.tsx
+import { useRef } from 'react';
+import '@carbon/web-components/es/components/button/index.js';
+import '@carbon/web-components/es/components/dropdown/index.js';
+
+function App() {
+  return (
+    <div>
+      <cds-button kind="primary">Click me</cds-button>
+
+      <cds-dropdown trigger-content="Select an item">
+        <cds-dropdown-item value="option-1">Option 1</cds-dropdown-item>
+        <cds-dropdown-item value="option-2">Option 2</cds-dropdown-item>
+        <cds-dropdown-item value="option-3">Option 3</cds-dropdown-item>
+      </cds-dropdown>
+    </div>
+  );
+}
+```
+
+<Note>
+  If you prefer a native React component API with React-specific event handling
+  and props, use [`@carbon/react`](/getting-started/react) instead.
+</Note>
+
+### Vue
+
+```vue App.vue
+<script setup>
+import '@carbon/web-components/es/components/button/index.js';
+</script>
+
+<template>
+  <cds-button kind="primary">Click me</cds-button>
+</template>
+```
+
+### Angular
+
+Register custom elements as `CUSTOM_ELEMENTS_SCHEMA` in your Angular module and import the component module in your component:
+
+```typescript app.component.ts
+import { Component } from '@angular/core';
+import '@carbon/web-components/es/components/button/index.js';
+
+@Component({
+  selector: 'app-root',
+  template: `<cds-button kind="primary">Click me</cds-button>`,
+})
+export class AppComponent {}
+```
+
+```typescript app.module.ts
+import { NgModule, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { BrowserModule } from '@angular/platform-browser';
+import { AppComponent } from './app.component';
+
+@NgModule({
+  declarations: [AppComponent],
+  imports: [BrowserModule],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  bootstrap: [AppComponent],
+})
+export class AppModule {}
+```
+
+## Button attributes
+
+The `<cds-button>` element supports the following attributes:
+
+| Attribute   | Values                                                                                                    | Default     | Description                           |
+| ----------- | --------------------------------------------------------------------------------------------------------- | ----------- | ------------------------------------- |
+| `kind`      | `primary` \| `secondary` \| `tertiary` \| `ghost` \| `danger` \| `danger-tertiary` \| `danger-ghost`    | `primary`   | Visual style of the button.           |
+| `size`      | `xs` \| `sm` \| `md` \| `lg` \| `xl` \| `2xl`                                                           | —           | Size of the button.                   |
+| `disabled`  | boolean attribute                                                                                         | —           | Disables the button.                  |
+| `href`      | `string`                                                                                                  | —           | Renders the button as an `<a>` tag.   |
+| `type`      | `button` \| `reset` \| `submit`                                                                          | `button`    | HTML button type.                     |
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="React package" icon="react" href="/getting-started/react">
+    Use the React-specific Carbon component library.
+  </Card>
+  <Card title="Sass styles" icon="code" href="/getting-started/sass-styles">
+    Apply Carbon styles independently of any component library.
+  </Card>
+  <Card title="Storybook" icon="book-open" href="https://web-components.carbondesignsystem.com/">
+    Explore live web component demos and API reference.
+  </Card>
+  <Card title="Component overview" icon="cube" href="/components/overview">
+    Browse all available Carbon components.
+  </Card>
+</CardGroup>

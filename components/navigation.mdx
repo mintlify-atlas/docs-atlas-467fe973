@@ -1,0 +1,337 @@
+---
+title: "Navigation"
+description: Tabs, Breadcrumb, Pagination, UIShell, ContentSwitcher, TreeView, and navigation components from @carbon/react.
+---
+
+Carbon navigation components give users clear wayfinding across applications — from simple tab switchers to full shell navigation with headers and side panels.
+
+## Tabs
+
+`Tabs` manages a tablist and associated panels. Use `TabList` + `Tab` for the controls and `TabPanels` + `TabPanel` for content.
+
+```tsx
+import { Tabs, TabList, Tab, TabPanels, TabPanel } from '@carbon/react';
+
+<Tabs defaultSelectedIndex={0}>
+  <TabList aria-label="Product sections">
+    <Tab>Overview</Tab>
+    <Tab>Pricing</Tab>
+    <Tab disabled>Beta features</Tab>
+  </TabList>
+  <TabPanels>
+    <TabPanel>Overview content</TabPanel>
+    <TabPanel>Pricing content</TabPanel>
+    <TabPanel>Beta features content</TabPanel>
+  </TabPanels>
+</Tabs>
+```
+
+### Contained tabs
+
+```tsx
+<Tabs>
+  <TabList aria-label="Sections" contained>
+    <Tab>Section A</Tab>
+    <Tab>Section B</Tab>
+  </TabList>
+  <TabPanels>
+    <TabPanel>Content A</TabPanel>
+    <TabPanel>Content B</TabPanel>
+  </TabPanels>
+</Tabs>
+```
+
+### Controlled Tabs
+
+```tsx
+const [selected, setSelected] = useState(0);
+
+<Tabs selectedIndex={selected} onChange={({ selectedIndex }) => setSelected(selectedIndex)}>
+  <TabList aria-label="Controlled tabs">
+    <Tab>Tab 1</Tab>
+    <Tab>Tab 2</Tab>
+  </TabList>
+  <TabPanels>
+    <TabPanel>Panel 1</TabPanel>
+    <TabPanel>Panel 2</TabPanel>
+  </TabPanels>
+</Tabs>
+```
+
+### Tabs props
+
+<ParamField path="defaultSelectedIndex" type="number" default="0">
+  Uncontrolled initial selected tab index.
+</ParamField>
+
+<ParamField path="selectedIndex" type="number">
+  Controlled selected tab index.
+</ParamField>
+
+<ParamField path="onChange" type="({ selectedIndex }: { selectedIndex: number }) => void">
+  Called when the selected tab changes.
+</ParamField>
+
+<ParamField path="dismissable" type="boolean" default="false">
+  Renders close buttons on each tab, enabling dismissal.
+</ParamField>
+
+<ParamField path="onTabCloseRequest" type="(index: number) => void">
+  Called when a dismissable tab's close button is activated.
+</ParamField>
+
+---
+
+## Breadcrumb
+
+```tsx
+import { Breadcrumb, BreadcrumbItem } from '@carbon/react';
+
+<Breadcrumb noTrailingSlash>
+  <BreadcrumbItem href="/">Home</BreadcrumbItem>
+  <BreadcrumbItem href="/catalog">Catalog</BreadcrumbItem>
+  <BreadcrumbItem isCurrentPage>Compute</BreadcrumbItem>
+</Breadcrumb>
+```
+
+### BreadcrumbItem props
+
+<ParamField path="href" type="string">
+  Link destination. Omit for the current page item.
+</ParamField>
+
+<ParamField path="isCurrentPage" type="boolean" default="false">
+  Marks this as the current page in the breadcrumb trail (`aria-current="page"`).
+</ParamField>
+
+---
+
+## Pagination
+
+`Pagination` provides page size and page navigation controls. The `onChange` callback receives the new `page` and `pageSize`.
+
+```tsx
+import { Pagination } from '@carbon/react';
+
+<Pagination
+  totalItems={500}
+  pageSize={20}
+  pageSizes={[10, 20, 50, 100]}
+  page={1}
+  onChange={({ page, pageSize }) => {
+    console.log('Page:', page, 'Page size:', pageSize);
+  }}
+/>
+```
+
+### Pagination props
+
+<ParamField path="totalItems" type="number" required>
+  Total number of items across all pages.
+</ParamField>
+
+<ParamField path="pageSize" type="number">
+  Currently active page size.
+</ParamField>
+
+<ParamField path="pageSizes" type="number[] | { text: string; value: number }[]">
+  Available page size options shown in the select.
+</ParamField>
+
+<ParamField path="page" type="number">
+  Currently active page (1-indexed).
+</ParamField>
+
+<ParamField path="onChange" type="({ page, pageSize }) => void">
+  Called when the page or page size changes.
+</ParamField>
+
+<ParamField path="disabled" type="boolean" default="false">
+  Disables all pagination controls.
+</ParamField>
+
+<ParamField path="pageInputDisabled" type="boolean">
+  Disables only the page number input.
+</ParamField>
+
+<ParamField path="pageSizeInputDisabled" type="boolean">
+  Disables only the page size select.
+</ParamField>
+
+<ParamField path="itemRangeText" type="(min, max, total) => string">
+  Customizes the range text, e.g. `"1–20 of 500 items"`.
+</ParamField>
+
+---
+
+## PaginationNav
+
+A simplified page navigation control without page-size selection, suitable for constrained spaces.
+
+```tsx
+import { PaginationNav } from '@carbon/react';
+
+<PaginationNav
+  totalItems={20}
+  page={0}
+  onChange={(page) => console.log('Page:', page)}
+/>
+```
+
+---
+
+## UIShell
+
+The UIShell provides a full-page application frame with a top `Header` and optional `SideNav`.
+
+```tsx
+import {
+  Header,
+  HeaderName,
+  HeaderNavigation,
+  HeaderMenuItem,
+  HeaderGlobalBar,
+  HeaderGlobalAction,
+  SideNav,
+  SideNavItems,
+  SideNavLink,
+  SideNavMenu,
+  SideNavMenuItem,
+  Content,
+  SkipToContent,
+} from '@carbon/react';
+import { Notification, UserAvatar, AppSwitcher } from '@carbon/icons-react';
+
+function Shell() {
+  return (
+    <>
+      <Header aria-label="IBM Cloud">
+        <SkipToContent />
+        <HeaderName href="/" prefix="IBM">
+          Cloud
+        </HeaderName>
+        <HeaderNavigation aria-label="IBM Cloud">
+          <HeaderMenuItem href="/catalog">Catalog</HeaderMenuItem>
+          <HeaderMenuItem href="/docs">Docs</HeaderMenuItem>
+          <HeaderMenuItem href="/support">Support</HeaderMenuItem>
+        </HeaderNavigation>
+        <HeaderGlobalBar>
+          <HeaderGlobalAction aria-label="Notifications">
+            <Notification size={20} />
+          </HeaderGlobalAction>
+          <HeaderGlobalAction aria-label="User profile">
+            <UserAvatar size={20} />
+          </HeaderGlobalAction>
+          <HeaderGlobalAction aria-label="App switcher">
+            <AppSwitcher size={20} />
+          </HeaderGlobalAction>
+        </HeaderGlobalBar>
+      </Header>
+
+      <SideNav aria-label="Side navigation" expanded>
+        <SideNavItems>
+          <SideNavLink href="/dashboard">Dashboard</SideNavLink>
+          <SideNavMenu title="Resources">
+            <SideNavMenuItem href="/virtual-servers">
+              Virtual servers
+            </SideNavMenuItem>
+            <SideNavMenuItem href="/storage">Storage</SideNavMenuItem>
+          </SideNavMenu>
+        </SideNavItems>
+      </SideNav>
+
+      <Content>
+        <p>Application content goes here</p>
+      </Content>
+    </>
+  );
+}
+```
+
+### Header props
+
+<ParamField path="aria-label" type="string" required>
+  Accessible label for the `<header>` landmark.
+</ParamField>
+
+### HeaderName props
+
+<ParamField path="prefix" type="string">
+  Prefix text rendered before the product name (e.g. `"IBM"`).
+</ParamField>
+
+<ParamField path="href" type="string">
+  Link destination for the product name.
+</ParamField>
+
+### SideNav props
+
+<ParamField path="aria-label" type="string" required>
+  Accessible label for the navigation landmark.
+</ParamField>
+
+<ParamField path="expanded" type="boolean" default="false">
+  Whether the side nav is open.
+</ParamField>
+
+<ParamField path="isRail" type="boolean" default="false">
+  Renders the collapsed "rail" variant showing only icons.
+</ParamField>
+
+---
+
+## ContentSwitcher
+
+Use `ContentSwitcher` with `Switch` to toggle between two or more views (not tabs with associated panels).
+
+```tsx
+import { ContentSwitcher, Switch } from '@carbon/react';
+
+<ContentSwitcher
+  selectedIndex={0}
+  onChange={({ index }) => console.log('Selected:', index)}
+>
+  <Switch name="list" text="List view" />
+  <Switch name="grid" text="Grid view" />
+</ContentSwitcher>
+```
+
+---
+
+## Link
+
+The `Link` component renders an accessible anchor styled with Carbon tokens.
+
+```tsx
+import { Link } from '@carbon/react';
+
+<Link href="https://carbondesignsystem.com">Carbon Design System</Link>
+
+// Inline link with icon
+<Link href="/docs" renderIcon={ArrowRight}>
+  Read the docs
+</Link>
+
+// Disabled state
+<Link disabled>Unavailable</Link>
+```
+
+---
+
+## TreeView
+
+`TreeView` renders a hierarchical list of nodes with keyboard navigation.
+
+```tsx
+import { TreeView, TreeNode } from '@carbon/react';
+
+<TreeView label="File explorer">
+  <TreeNode id="src" value="src" label="src">
+    <TreeNode id="components" value="components" label="components">
+      <TreeNode id="button" value="button" label="Button.tsx" isLeaf />
+    </TreeNode>
+    <TreeNode id="index" value="index" label="index.ts" isLeaf />
+  </TreeNode>
+  <TreeNode id="package" value="package" label="package.json" isLeaf />
+</TreeView>
+```

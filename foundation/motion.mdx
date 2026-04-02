@@ -1,0 +1,146 @@
+---
+title: "Motion"
+description: Carbon's motion curves and duration tokens — productive vs. expressive easing functions and fast/slow timing values.
+---
+
+Carbon's motion system provides a consistent set of duration tokens and easing curves that communicate meaning through animation. The `@carbon/motion` package exports these values for both Sass and JavaScript/TypeScript.
+
+## Duration tokens
+
+Six named durations cover the range from micro-interactions to deliberate transitions:
+
+| Token | Alias | Value | Use |
+|-------|-------|-------|-----|
+| `fast-01` / `duration-fast-01` | — | 70ms | Micro-interactions: hover, focus rings |
+| `fast-02` / `duration-fast-02` | — | 110ms | Small element fades, button state changes |
+| `moderate-01` / `duration-moderate-01` | — | 150ms | Most interactive transitions |
+| `moderate-02` / `duration-moderate-02` | — | 240ms | Expanding panels, drawers |
+| `slow-01` / `duration-slow-01` | — | 400ms | Large area reveals |
+| `slow-02` / `duration-slow-02` | — | 700ms | Full-page, background transitions |
+
+```js
+import {
+  fast01,        // '70ms'
+  fast02,        // '110ms'
+  moderate01,    // '150ms'
+  moderate02,    // '240ms'
+  slow01,        // '400ms'
+  slow02,        // '700ms'
+
+  // V11 aliases
+  durationFast01,
+  durationFast02,
+  durationModerate01,
+  durationModerate02,
+  durationSlow01,
+  durationSlow02,
+} from '@carbon/motion';
+```
+
+## Easing curves
+
+Easing is organized along two axes:
+
+- **Name**: `standard` | `entrance` | `exit`
+- **Mode**: `productive` | `expressive`
+
+| Name | Mode | Curve |
+|------|------|-------|
+| `standard` | `productive` | `cubic-bezier(0.2, 0, 0.38, 0.9)` |
+| `standard` | `expressive` | `cubic-bezier(0.4, 0.14, 0.3, 1)` |
+| `entrance` | `productive` | `cubic-bezier(0, 0, 0.38, 0.9)` |
+| `entrance` | `expressive` | `cubic-bezier(0, 0, 0.3, 1)` |
+| `exit` | `productive` | `cubic-bezier(0.2, 0, 1, 0.9)` |
+| `exit` | `expressive` | `cubic-bezier(0.4, 0.14, 1, 1)` |
+
+### When to use each
+
+- **Standard**: Elements that remain on screen and change state (e.g., a toggle switching on/off).
+- **Entrance**: Elements entering the viewport or becoming visible.
+- **Exit**: Elements leaving the viewport or becoming hidden.
+- **Productive**: UI interactions — data tables, tooltips, dropdowns. Efficient and functional.
+- **Expressive**: Marketing, editorial, onboarding. More personality, larger arc.
+
+## JavaScript usage
+
+### `motion()` helper
+
+```ts
+import { motion } from '@carbon/motion';
+
+const easing = motion('standard', 'productive');
+// 'cubic-bezier(0.2, 0, 0.38, 0.9)'
+
+const entranceExpressive = motion('entrance', 'expressive');
+// 'cubic-bezier(0, 0, 0.3, 1)'
+```
+
+### `easings` map
+
+```ts
+import { easings } from '@carbon/motion';
+
+console.log(easings.standard.productive);
+// 'cubic-bezier(0.2, 0, 0.38, 0.9)'
+
+console.log(easings.exit.expressive);
+// 'cubic-bezier(0.4, 0.14, 1, 1)'
+```
+
+### Using tokens in CSS-in-JS
+
+```ts
+import { motion, moderate01, fast02 } from '@carbon/motion';
+
+const styles = {
+  transition: `background-color ${fast02} ${motion('standard', 'productive')}`,
+};
+
+// 'background-color 110ms cubic-bezier(0.2, 0, 0.38, 0.9)'
+```
+
+## Sass usage
+
+```bash
+npm install @carbon/motion
+```
+
+```scss
+@use '@carbon/motion' as *;
+
+.my-button {
+  transition: background-color $fast-02 motion(standard, productive);
+}
+
+.my-panel {
+  transition: transform $moderate-02 motion(entrance, expressive);
+}
+
+.tooltip {
+  transition: opacity $fast-01 motion(exit, productive);
+}
+```
+
+The `@carbon/styles` package forwards these variables, so if you already use `@carbon/styles` you can import from there:
+
+```scss
+@use '@carbon/styles/scss/motion' as *;
+
+.my-element {
+  transition: opacity $fast-02 $standard-easing;
+}
+```
+
+<Note>
+  The `$ease-in`, `$ease-out`, and `$standard-easing` variables in `@carbon/styles/scss/motion` are legacy Sass helpers. Prefer the `motion()` function and named duration tokens for new work.
+</Note>
+
+## Installation
+
+```bash
+npm install @carbon/motion
+```
+
+<Tip>
+  Always pair a duration token with an easing curve. A transition with a duration but no easing (or `linear` easing) will feel mechanical and out of place in a Carbon UI.
+</Tip>

@@ -1,0 +1,154 @@
+---
+title: "Colors"
+description: IBM Design Language color palette in Carbon — token names, hex values, and usage in Sass and JavaScript.
+---
+
+Carbon exposes the full IBM Design Language color palette through the `@carbon/colors` package. Every color is available as a named JavaScript export and a Sass variable, making it straightforward to reference raw palette values before they are mapped to semantic theme tokens.
+
+<Note>
+  For most UI work you should use **theme tokens** (e.g. `$text-primary`, `$background`) rather than raw palette colors. Raw palette values are useful when building custom themes or utilities.
+</Note>
+
+## Color families
+
+The palette is organized into named families. Each family provides ten steps (10–100) where lower numbers are lighter and higher numbers are darker, plus a matching set of hover variants.
+
+| Family | 10 | 60 | 100 |
+|--------|----|----|-----|
+| **Blue** | `#edf5ff` | `#0f62fe` | `#001141` |
+| **Cyan** | `#e5f6ff` | `#0072c3` | `#061727` |
+| **Teal** | `#d9fbfb` | `#007d79` | `#081a1c` |
+| **Green** | `#defbe6` | `#198038` | `#071908` |
+| **Red** | `#fff1f1` | `#da1e28` | `#2d0709` |
+| **Orange** | `#fff2e8` | `#ba4e00` | `#231000` |
+| **Yellow** | `#fcf4d6` | `#8e6a00` | `#1c1500` |
+| **Magenta** | `#fff0f7` | `#d02670` | `#2a0a18` |
+| **Purple** | `#f6f2ff` | `#8a3ffc` | `#1c0f30` |
+| **Cool Gray** | `#f2f4f8` | `#697077` | `#121619` |
+| **Gray** | *(see source)* | — | `#161616` |
+
+Constants `white` (`#ffffff`) and `black` (`#000000`) are also exported.
+
+## Installation
+
+```bash
+npm install @carbon/colors
+```
+
+## Sass usage
+
+Import the package with `@use`. All variables follow the pattern `$color-name-step`.
+
+```scss
+@use '@carbon/colors';
+
+.my-element {
+  background-color: colors.$blue-60;   // #0f62fe
+  color: colors.$gray-100;             // #161616
+}
+```
+
+You can also forward the full palette to make variables available without a namespace:
+
+```scss
+@use '@carbon/colors' as *;
+
+.my-element {
+  border-color: $red-60; // #da1e28
+}
+```
+
+### Hover variants
+
+Every step has a corresponding hover token:
+
+```scss
+@use '@carbon/colors';
+
+.my-button:hover {
+  background-color: colors.$blue-60-hover; // #0050e6
+}
+```
+
+## JavaScript / TypeScript usage
+
+Each color is a named export. Import only what you need:
+
+```js
+import { blue60, gray100, red60, green50 } from '@carbon/colors';
+
+console.log(blue60);   // '#0f62fe'
+console.log(gray100);  // '#161616'
+console.log(red60);    // '#da1e28'
+console.log(green50);  // '#24a148'
+```
+
+You can also import entire family objects:
+
+```js
+import { blue, red, green } from '@carbon/colors';
+
+console.log(blue[60]);  // '#0f62fe'
+console.log(red[50]);   // '#fa4d56'
+```
+
+## Selected token reference
+
+<CodeGroup>
+
+```js Blue family
+import {
+  blue10,  // '#edf5ff'
+  blue20,  // '#d0e2ff'
+  blue30,  // '#a6c8ff'
+  blue40,  // '#78a9ff'
+  blue50,  // '#4589ff'
+  blue60,  // '#0f62fe'  ← interactive / brand
+  blue70,  // '#0043ce'
+  blue80,  // '#002d9c'
+  blue90,  // '#001d6c'
+  blue100, // '#001141'
+} from '@carbon/colors';
+```
+
+```js Red family
+import {
+  red10,  // '#fff1f1'
+  red20,  // '#ffd7d9'
+  red30,  // '#ffb3b8'
+  red40,  // '#ff8389'
+  red50,  // '#fa4d56'
+  red60,  // '#da1e28'  ← error / danger
+  red70,  // '#a2191f'
+  red80,  // '#750e13'
+  red90,  // '#520408'
+  red100, // '#2d0709'
+} from '@carbon/colors';
+```
+
+```js Green family
+import {
+  green10,  // '#defbe6'
+  green20,  // '#a7f0ba'
+  green30,  // '#6fdc8c'
+  green40,  // '#42be65'
+  green50,  // '#24a148'  ← success
+  green60,  // '#198038'
+  green70,  // '#0e6027'
+  green80,  // '#044317'
+  green90,  // '#022d0d'
+  green100, // '#071908'
+} from '@carbon/colors';
+```
+
+</CodeGroup>
+
+## rgba helper
+
+The package also exports an `rgba` helper for alpha-adjusted colors:
+
+```js
+import { rgba, blue60 } from '@carbon/colors';
+
+const overlayColor = rgba(blue60, 0.5); // 'rgba(15, 98, 254, 0.5)'
+```

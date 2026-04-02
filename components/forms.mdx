@@ -1,0 +1,483 @@
+---
+title: "Forms"
+description: TextInput, Select, Dropdown, Checkbox, RadioButton, DatePicker, and form layout components from @carbon/react.
+---
+
+Carbon provides a complete set of form controls with built-in validation states, helper text, labels, and fluid (AI/chat) variants. All controls are fully accessible with ARIA attributes managed automatically.
+
+## TextInput
+
+```tsx
+import { TextInput } from '@carbon/react';
+
+<TextInput
+  id="username"
+  labelText="Username"
+  placeholder="Enter username"
+  helperText="Must be at least 3 characters"
+/>
+
+// Invalid state
+<TextInput
+  id="email"
+  labelText="Email"
+  invalid
+  invalidText="Enter a valid email address"
+/>
+
+// Warning state
+<TextInput
+  id="password"
+  labelText="Password"
+  type="password"
+  warn
+  warnText="Password is too short"
+/>
+
+// With character counter
+<TextInput
+  id="bio"
+  labelText="Bio"
+  enableCounter
+  maxCount={100}
+/>
+```
+
+### TextInput props
+
+<ParamField path="id" type="string" required>
+  Unique identifier for the `<input>` element. Also wires the label `htmlFor`.
+</ParamField>
+
+<ParamField path="labelText" type="ReactNode" required>
+  Visible label above the input. Pass `hideLabel` to visually hide it while keeping it accessible.
+</ParamField>
+
+<ParamField path="placeholder" type="string">
+  Placeholder text shown when the input is empty.
+</ParamField>
+
+<ParamField path="helperText" type="ReactNode">
+  Descriptive text rendered below the input when not in an error or warning state.
+</ParamField>
+
+<ParamField path="invalid" type="boolean" default="false">
+  Puts the input in an error state and shows `invalidText`.
+</ParamField>
+
+<ParamField path="invalidText" type="ReactNode">
+  Error message rendered when `invalid` is true.
+</ParamField>
+
+<ParamField path="warn" type="boolean" default="false">
+  Puts the input in a warning state and shows `warnText`.
+</ParamField>
+
+<ParamField path="warnText" type="ReactNode">
+  Warning message rendered when `warn` is true.
+</ParamField>
+
+<ParamField path="disabled" type="boolean" default="false">
+  Disables the input.
+</ParamField>
+
+<ParamField path="readOnly" type="boolean">
+  Makes the input read-only.
+</ParamField>
+
+<ParamField path="size" type='"sm" | "md" | "lg"'>
+  Controls the height of the input.
+</ParamField>
+
+<ParamField path="enableCounter" type="boolean" default="false">
+  Shows a character counter. Requires `maxCount` to display.
+</ParamField>
+
+<ParamField path="maxCount" type="number">
+  Maximum character count used for the counter display and `maxLength` enforcement.
+</ParamField>
+
+<ParamField path="inline" type="boolean" default="false">
+  Renders the label and input side-by-side.
+</ParamField>
+
+---
+
+## TextArea
+
+```tsx
+import { TextArea } from '@carbon/react';
+
+<TextArea
+  id="description"
+  labelText="Description"
+  placeholder="Describe the issue"
+  helperText="Be as specific as possible"
+  rows={4}
+  enableCounter
+  maxCount={500}
+/>
+```
+
+---
+
+## Select
+
+The native `<select>` element styled with Carbon tokens. Use `SelectItem` and `SelectItemGroup` for options.
+
+```tsx
+import { Select, SelectItem, SelectItemGroup } from '@carbon/react';
+
+<Select id="region" labelText="Region" helperText="Choose your region">
+  <SelectItem value="" text="Select an option" />
+  <SelectItemGroup label="North America">
+    <SelectItem value="us-south" text="Dallas (us-south)" />
+    <SelectItem value="us-east" text="Washington DC (us-east)" />
+  </SelectItemGroup>
+  <SelectItemGroup label="Europe">
+    <SelectItem value="eu-de" text="Frankfurt (eu-de)" />
+  </SelectItemGroup>
+</Select>
+
+// Invalid state
+<Select id="plan" labelText="Plan" invalid invalidText="Please select a plan">
+  <SelectItem value="" text="Select a plan" />
+  <SelectItem value="lite" text="Lite" />
+  <SelectItem value="standard" text="Standard" />
+</Select>
+```
+
+### Select props
+
+<ParamField path="id" type="string" required>
+  Unique identifier for the `<select>` element.
+</ParamField>
+
+<ParamField path="labelText" type="ReactNode">
+  Label above the select.
+</ParamField>
+
+<ParamField path="helperText" type="ReactNode">
+  Helper text below the select.
+</ParamField>
+
+<ParamField path="invalid" type="boolean" default="false">
+  Error state.
+</ParamField>
+
+<ParamField path="invalidText" type="ReactNode">
+  Error message when `invalid` is true.
+</ParamField>
+
+<ParamField path="disabled" type="boolean" default="false">
+  Disables the select.
+</ParamField>
+
+<ParamField path="inline" type="boolean" default="false">
+  Inline label variant.
+</ParamField>
+
+---
+
+## Dropdown
+
+`Dropdown` is a fully accessible custom select built on [downshift](https://www.downshift-js.com/). It supports objects as items and a custom `itemToString` renderer.
+
+```tsx
+import { Dropdown } from '@carbon/react';
+
+const items = [
+  { id: 'option-1', text: 'Option 1' },
+  { id: 'option-2', text: 'Option 2' },
+  { id: 'option-3', text: 'Option 3' },
+];
+
+<Dropdown
+  id="my-dropdown"
+  titleText="Select an option"
+  label="Choose..."
+  items={items}
+  itemToString={(item) => (item ? item.text : '')}
+  onChange={({ selectedItem }) => console.log(selectedItem)}
+/>
+```
+
+### Dropdown props
+
+<ParamField path="id" type="string" required>
+  Unique identifier for the control.
+</ParamField>
+
+<ParamField path="titleText" type="ReactNode">
+  Label rendered above the dropdown.
+</ParamField>
+
+<ParamField path="label" type="string">
+  Placeholder text shown when nothing is selected.
+</ParamField>
+
+<ParamField path="items" type="ItemType[]" required>
+  Array of items to render in the menu.
+</ParamField>
+
+<ParamField path="itemToString" type="(item: ItemType | null) => string">
+  Converts an item to a display string. Defaults to `String(item)`.
+</ParamField>
+
+<ParamField path="onChange" type="({ selectedItem }: { selectedItem: ItemType | null }) => void">
+  Called when selection changes.
+</ParamField>
+
+<ParamField path="disabled" type="boolean" default="false">
+  Disables the dropdown.
+</ParamField>
+
+<ParamField path="invalid" type="boolean" default="false">
+  Error state.
+</ParamField>
+
+<ParamField path="invalidText" type="ReactNode">
+  Error message when `invalid` is true.
+</ParamField>
+
+<ParamField path="warn" type="boolean" default="false">
+  Warning state.
+</ParamField>
+
+<ParamField path="size" type='"sm" | "md" | "lg"'>
+  Height of the trigger.
+</ParamField>
+
+---
+
+## MultiSelect
+
+Like `Dropdown` but allows selecting multiple items. Items are shown as tags in the trigger.
+
+```tsx
+import { MultiSelect } from '@carbon/react';
+
+<MultiSelect
+  id="multi"
+  titleText="Select services"
+  label="Choose services..."
+  items={[
+    { id: 'compute', text: 'Compute' },
+    { id: 'storage', text: 'Storage' },
+    { id: 'network', text: 'Network' },
+  ]}
+  itemToString={(item) => (item ? item.text : '')}
+  onChange={({ selectedItems }) => console.log(selectedItems)}
+/>
+```
+
+---
+
+## Checkbox
+
+```tsx
+import { Checkbox } from '@carbon/react';
+
+<Checkbox id="agree" labelText="I agree to the terms" />
+
+// Indeterminate (e.g. select-all)
+<Checkbox id="select-all" labelText="Select all" indeterminate />
+
+// Invalid
+<Checkbox
+  id="required-check"
+  labelText="Accept privacy policy"
+  invalid
+  invalidText="You must accept the privacy policy"
+/>
+```
+
+### Checkbox props
+
+<ParamField path="id" type="string" required>
+  Unique identifier for the input.
+</ParamField>
+
+<ParamField path="labelText" type="ReactNode" required>
+  Visible label for the checkbox.
+</ParamField>
+
+<ParamField path="checked" type="boolean">
+  Controlled checked state.
+</ParamField>
+
+<ParamField path="defaultChecked" type="boolean">
+  Uncontrolled default checked state.
+</ParamField>
+
+<ParamField path="indeterminate" type="boolean" default="false">
+  Renders the checkbox in an indeterminate state (partial selection).
+</ParamField>
+
+<ParamField path="disabled" type="boolean" default="false">
+  Disables the checkbox.
+</ParamField>
+
+<ParamField path="invalid" type="boolean" default="false">
+  Error state.
+</ParamField>
+
+<ParamField path="invalidText" type="ReactNode">
+  Error message when `invalid` is true.
+</ParamField>
+
+<ParamField path="warn" type="boolean" default="false">
+  Warning state.
+</ParamField>
+
+<ParamField path="warnText" type="ReactNode">
+  Warning message when `warn` is true.
+</ParamField>
+
+<ParamField path="onChange" type="(event: ChangeEvent, { checked, id }) => void">
+  Called when the checked state changes.
+</ParamField>
+
+### CheckboxGroup
+
+Use `CheckboxGroup` to group related checkboxes with a shared label and validation state.
+
+```tsx
+import { CheckboxGroup, Checkbox } from '@carbon/react';
+
+<CheckboxGroup legendText="Notification preferences">
+  <Checkbox id="email-notif" labelText="Email" />
+  <Checkbox id="sms-notif" labelText="SMS" />
+  <Checkbox id="push-notif" labelText="Push notifications" />
+</CheckboxGroup>
+```
+
+---
+
+## RadioButton
+
+```tsx
+import { RadioButton, RadioButtonGroup } from '@carbon/react';
+
+<RadioButtonGroup
+  name="environment"
+  legendText="Environment"
+  defaultSelected="production"
+  onChange={(value, name, event) => console.log(value)}
+>
+  <RadioButton id="dev" value="development" labelText="Development" />
+  <RadioButton id="staging" value="staging" labelText="Staging" />
+  <RadioButton id="prod" value="production" labelText="Production" />
+</RadioButtonGroup>
+```
+
+### RadioButton props
+
+<ParamField path="id" type="string">
+  Unique identifier for the input.
+</ParamField>
+
+<ParamField path="value" type="string | number">
+  Value submitted with the form.
+</ParamField>
+
+<ParamField path="labelText" type="ReactNode" required>
+  Label for this option.
+</ParamField>
+
+<ParamField path="checked" type="boolean">
+  Controlled checked state.
+</ParamField>
+
+<ParamField path="disabled" type="boolean" default="false">
+  Disables this radio button.
+</ParamField>
+
+<ParamField path="labelPosition" type='"left" | "right"' default='"right"'>
+  Position of the label relative to the control.
+</ParamField>
+
+<ParamField path="onChange" type="(value, name, event) => void">
+  Called when this option is selected.
+</ParamField>
+
+---
+
+## NumberInput
+
+```tsx
+import { NumberInput } from '@carbon/react';
+
+<NumberInput
+  id="quantity"
+  label="Quantity"
+  value={1}
+  min={1}
+  max={100}
+  step={1}
+  helperText="Maximum 100 items"
+  onChange={(event, { value }) => console.log(value)}
+/>
+```
+
+---
+
+## DatePicker
+
+`DatePicker` wraps [flatpickr](https://flatpickr.js.org/) with Carbon styling. Pair it with `DatePickerInput`.
+
+```tsx
+import { DatePicker, DatePickerInput } from '@carbon/react';
+
+// Single date
+<DatePicker datePickerType="single" onChange={([date]) => console.log(date)}>
+  <DatePickerInput id="date-start" labelText="Start date" placeholder="mm/dd/yyyy" />
+</DatePicker>
+
+// Date range
+<DatePicker datePickerType="range" onChange={([start, end]) => console.log(start, end)}>
+  <DatePickerInput id="date-from" labelText="Start date" placeholder="mm/dd/yyyy" />
+  <DatePickerInput id="date-to" labelText="End date" placeholder="mm/dd/yyyy" />
+</DatePicker>
+```
+
+---
+
+## Form layout components
+
+Use `Form`, `FormGroup`, `FormItem`, and `FormLabel` to structure form fields consistently.
+
+```tsx
+import { Form, FormGroup, TextInput, Select, SelectItem, Button } from '@carbon/react';
+
+<Form onSubmit={handleSubmit}>
+  <FormGroup legendText="Account details">
+    <TextInput id="name" labelText="Full name" />
+    <TextInput id="org-email" labelText="Work email" type="email" />
+    <Select id="account-type" labelText="Account type">
+      <SelectItem value="personal" text="Personal" />
+      <SelectItem value="business" text="Business" />
+    </Select>
+  </FormGroup>
+  <Button type="submit">Create account</Button>
+</Form>
+```
+
+---
+
+## Fluid variants
+
+Fluid variants (`FluidTextInput`, `FluidTextArea`, `FluidSelect`, `FluidDropdown`) are designed for AI and chat interfaces. They use `FluidForm` as a context provider and render a compact, borderless style.
+
+```tsx
+import { FluidForm, FluidTextInput, FluidTextArea } from '@carbon/react';
+
+<FluidForm>
+  <FluidTextInput id="prompt-title" labelText="Title" />
+  <FluidTextArea id="prompt-body" labelText="Prompt" rows={3} />
+</FluidForm>
+```
+
+<Tip>
+  Fluid variants require the `FluidForm` context wrapper. Without it they fall back to standard styles.
+</Tip>

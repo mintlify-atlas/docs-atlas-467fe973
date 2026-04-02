@@ -1,0 +1,363 @@
+---
+title: "Feedback"
+description: Notifications, Loading, ProgressBar, InlineLoading, and user feedback components from @carbon/react.
+---
+
+Feedback components communicate system status, async operation progress, and actionable messages to users in an accessible and non-intrusive way.
+
+## Notifications
+
+Carbon provides three notification components for different use cases.
+
+| Component | Use when |
+|---|---|
+| `ToastNotification` | Brief, auto-dismissible alerts in a corner of the screen |
+| `InlineNotification` | Persistent messages embedded in the page layout |
+| `ActionableNotification` | Inline messages with an action button for the user |
+
+### Notification kinds
+
+All notification components share the same `kind` values:
+
+- `"error"` — Error with a red filled icon
+- `"warning"` — Warning with a yellow filled icon
+- `"warning-alt"` — Alternative warning style
+- `"success"` — Success with a green checkmark
+- `"info"` — Informational with a blue icon
+- `"info-square"` — Informational with a square icon
+
+### ToastNotification
+
+Floating toast that auto-dismisses after `timeout` milliseconds (0 = no auto-dismiss).
+
+```tsx
+import { ToastNotification } from '@carbon/react';
+
+<ToastNotification
+  kind="success"
+  title="Resource created"
+  subtitle="Your virtual server is now running."
+  caption="Just now"
+  onCloseButtonClick={() => console.log('closed')}
+  timeout={5000}
+/>
+
+// Error toast
+<ToastNotification
+  kind="error"
+  title="Deployment failed"
+  subtitle="Check the logs for more details."
+  hideCloseButton={false}
+/>
+```
+
+### ToastNotification props
+
+<ParamField path="kind" type='"error" | "info" | "info-square" | "success" | "warning" | "warning-alt"' default='"error"'>
+  Sets the icon, color, and ARIA role of the notification.
+</ParamField>
+
+<ParamField path="title" type="string">
+  Bold heading of the notification.
+</ParamField>
+
+<ParamField path="subtitle" type="string">
+  Secondary description below the title.
+</ParamField>
+
+<ParamField path="caption" type="string">
+  Timestamp or source label shown below the subtitle.
+</ParamField>
+
+<ParamField path="timeout" type="number" default="0">
+  Milliseconds before the notification auto-closes. `0` disables auto-close.
+</ParamField>
+
+<ParamField path="onCloseButtonClick" type="(event: MouseEvent) => void">
+  Called when the close button is clicked.
+</ParamField>
+
+<ParamField path="onClose" type="(event) => boolean | void">
+  Called on both manual and auto-close. Return `false` to prevent closing.
+</ParamField>
+
+<ParamField path="hideCloseButton" type="boolean" default="false">
+  Hides the dismiss button.
+</ParamField>
+
+<ParamField path="lowContrast" type="boolean" default="false">
+  Uses the low-contrast (lighter) variant.
+</ParamField>
+
+<ParamField path="role" type='"alert" | "log" | "status"' default='"status"'>
+  ARIA live region role.
+</ParamField>
+
+---
+
+### InlineNotification
+
+Embedded notification that sits within the page flow. Typically placed near the relevant content.
+
+```tsx
+import { InlineNotification } from '@carbon/react';
+
+<InlineNotification
+  kind="info"
+  title="Scheduled maintenance:"
+  subtitle="Services will be unavailable on Sunday 02:00–04:00 UTC."
+  onCloseButtonClick={() => {}}
+/>
+```
+
+---
+
+### ActionableNotification
+
+Use when you need the user to take an action in response to the message.
+
+```tsx
+import { ActionableNotification } from '@carbon/react';
+
+<ActionableNotification
+  kind="warning"
+  title="Unsaved changes"
+  subtitle="Your changes will be lost if you navigate away."
+  actionButtonLabel="Save now"
+  onActionButtonClick={() => save()}
+  onCloseButtonClick={() => {}}
+/>
+```
+
+### ActionableNotification props
+
+<ParamField path="kind" type='"error" | "info" | "info-square" | "success" | "warning" | "warning-alt"' required>
+  Notification kind.
+</ParamField>
+
+<ParamField path="title" type="string">
+  Notification heading.
+</ParamField>
+
+<ParamField path="subtitle" type="ReactNode">
+  Notification body.
+</ParamField>
+
+<ParamField path="actionButtonLabel" type="string">
+  Label for the action button.
+</ParamField>
+
+<ParamField path="onActionButtonClick" type="(event) => void">
+  Called when the action button is clicked.
+</ParamField>
+
+<ParamField path="inline" type="boolean" default="false">
+  Renders the action button inline (ghost style) rather than as a full button.
+</ParamField>
+
+---
+
+## Loading
+
+`Loading` renders a full-page or inline circular spinner. It adds an overlay by default.
+
+```tsx
+import { Loading } from '@carbon/react';
+
+// Full-page overlay spinner (default)
+<Loading description="Fetching resources" />
+
+// Small inline spinner, no overlay
+<Loading small withOverlay={false} description="Saving..." />
+
+// Stopped spinner
+<Loading active={false} description="Done" />
+```
+
+### Loading props
+
+<ParamField path="active" type="boolean" default="true">
+  Whether the spinner is spinning.
+</ParamField>
+
+<ParamField path="description" type="string" default='"loading"'>
+  Accessible description read by screen readers and used as the SVG `<title>`.
+</ParamField>
+
+<ParamField path="withOverlay" type="boolean" default="true">
+  Renders a semi-transparent page overlay behind the spinner.
+</ParamField>
+
+<ParamField path="small" type="boolean" default="false">
+  Renders a smaller 16px spinner without the background circle track.
+</ParamField>
+
+---
+
+## InlineLoading
+
+`InlineLoading` shows contextual loading states inline with content — typically in a button or form.
+
+```tsx
+import { InlineLoading } from '@carbon/react';
+
+// Active — spinning
+<InlineLoading status="active" description="Saving changes..." />
+
+// Finished — shows checkmark then calls onSuccess
+<InlineLoading
+  status="finished"
+  description="Saved!"
+  onSuccess={() => setStatus('inactive')}
+  successDelay={1500}
+/>
+
+// Error
+<InlineLoading status="error" description="Save failed" iconDescription="Error" />
+
+// Inactive (hidden spinner)
+<InlineLoading status="inactive" description="Ready" />
+```
+
+### InlineLoading props
+
+<ParamField path="status" type='"inactive" | "active" | "finished" | "error"' default='"active"'>
+  Current loading state. `"finished"` shows a checkmark before calling `onSuccess`.
+</ParamField>
+
+<ParamField path="description" type="ReactNode">
+  Text label shown alongside the status icon.
+</ParamField>
+
+<ParamField path="iconDescription" type="string">
+  Screen-reader-only description of the icon.
+</ParamField>
+
+<ParamField path="onSuccess" type="() => void">
+  Called after `successDelay` milliseconds when `status` is `"finished"`.
+</ParamField>
+
+<ParamField path="successDelay" type="number" default="1500">
+  Milliseconds to display the success state before calling `onSuccess`.
+</ParamField>
+
+---
+
+## ProgressBar
+
+`ProgressBar` visualizes the completion of a task with an accessible `<progress>` element.
+
+```tsx
+import { ProgressBar } from '@carbon/react';
+
+// Determinate
+<ProgressBar
+  label="Uploading file"
+  helperText="75% complete"
+  value={75}
+  max={100}
+/>
+
+// Indeterminate (unknown duration)
+<ProgressBar label="Processing..." />
+
+// Finished
+<ProgressBar
+  label="Upload complete"
+  value={100}
+  max={100}
+  status="finished"
+/>
+
+// Error
+<ProgressBar
+  label="Upload failed"
+  helperText="Connection timed out"
+  value={45}
+  status="error"
+/>
+```
+
+### ProgressBar props
+
+<ParamField path="label" type="string" required>
+  Accessible label describing what is in progress.
+</ParamField>
+
+<ParamField path="value" type="number">
+  Current progress value. Omit for an indeterminate (animated) bar.
+</ParamField>
+
+<ParamField path="max" type="number" default="100">
+  Maximum value of the progress bar.
+</ParamField>
+
+<ParamField path="status" type='"active" | "finished" | "error"' default='"active"'>
+  Visual status of the bar.
+</ParamField>
+
+<ParamField path="helperText" type="string">
+  Supplementary text rendered below the bar.
+</ParamField>
+
+<ParamField path="size" type='"sm" | "md"' default='"md"'>
+  Thickness of the progress track.
+</ParamField>
+
+---
+
+## ProgressIndicator
+
+`ProgressIndicator` shows a series of steps for multi-step workflows.
+
+```tsx
+import { ProgressIndicator, ProgressStep } from '@carbon/react';
+
+<ProgressIndicator currentIndex={1}>
+  <ProgressStep
+    label="Account setup"
+    description="Create your account credentials"
+    complete
+  />
+  <ProgressStep
+    label="Organization details"
+    description="Enter your organization information"
+    current
+  />
+  <ProgressStep
+    label="Review"
+    description="Confirm your details"
+  />
+  <ProgressStep
+    label="Done"
+    description="Account created"
+    disabled
+  />
+</ProgressIndicator>
+```
+
+### ProgressStep props
+
+<ParamField path="label" type="string" required>
+  Step title displayed below the indicator.
+</ParamField>
+
+<ParamField path="description" type="string">
+  Optional additional context for the step.
+</ParamField>
+
+<ParamField path="complete" type="boolean" default="false">
+  Marks the step as completed (checkmark icon).
+</ParamField>
+
+<ParamField path="current" type="boolean" default="false">
+  Marks the step as the currently active step.
+</ParamField>
+
+<ParamField path="disabled" type="boolean" default="false">
+  Marks the step as not yet reachable.
+</ParamField>
+
+<ParamField path="invalid" type="boolean" default="false">
+  Marks the step with an error state.
+</ParamField>

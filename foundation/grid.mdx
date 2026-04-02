@@ -1,0 +1,236 @@
+---
+title: "Grid"
+description: Carbon's 16-column responsive grid system — breakpoints, React components, and Sass mixins.
+---
+
+Carbon uses a **16-column** responsive grid based on five breakpoints. The grid is provided through `@carbon/grid` (Sass) and the `Grid` / `Column` components in `@carbon/react`.
+
+## Breakpoints
+
+Breakpoints are defined in `@carbon/layout` and `@carbon/grid`:
+
+| Name | Width | Columns | Margin |
+|------|-------|---------|--------|
+| `sm` | 320px (20rem) | 4 | 0 |
+| `md` | 672px (42rem) | 8 | 16px |
+| `lg` | 1056px (66rem) | 16 | 16px |
+| `xlg` | 1312px (82rem) | 16 | 16px |
+| `max` | 1584px (99rem) | 16 | 24px |
+
+The gutter between columns is `32px` by default, with a condensed mode of `1px`.
+
+## React usage
+
+<Tabs>
+  <Tab title="Basic layout">
+
+Install the React package:
+
+```bash
+npm install @carbon/react
+```
+
+Use `Grid` and `Column` to build layouts. The `sm`, `md`, `lg`, and `xlg` props on `Column` accept a number (column span) or an object with `span` and `offset` keys.
+
+```tsx
+import { Grid, Column } from '@carbon/react';
+
+function TwoColumnLayout() {
+  return (
+    <Grid>
+      <Column sm={4} md={4} lg={8}>
+        Left content
+      </Column>
+      <Column sm={4} md={4} lg={8}>
+        Right content
+      </Column>
+    </Grid>
+  );
+}
+```
+
+  </Tab>
+  <Tab title="Offset and span">
+
+Pass an object to specify both span and offset at a given breakpoint:
+
+```tsx
+import { Grid, Column } from '@carbon/react';
+
+function OffsetLayout() {
+  return (
+    <Grid>
+      <Column
+        sm={4}
+        md={{ span: 6, offset: 1 }}
+        lg={{ span: 12, offset: 2 }}
+      >
+        Centered content with offset
+      </Column>
+    </Grid>
+  );
+}
+```
+
+  </Tab>
+  <Tab title="Condensed grid">
+
+Apply the `condensed` prop to reduce the gutter to 1px:
+
+```tsx
+import { Grid, Column } from '@carbon/react';
+
+function CondensedLayout() {
+  return (
+    <Grid condensed>
+      <Column sm={2} lg={4}>Panel A</Column>
+      <Column sm={2} lg={4}>Panel B</Column>
+      <Column sm={2} lg={4}>Panel C</Column>
+      <Column sm={2} lg={4}>Panel D</Column>
+    </Grid>
+  );
+}
+```
+
+Use `narrow` for a grid where columns hang to the left without the leading gutter:
+
+```tsx
+<Grid narrow>
+  <Column sm={4} lg={8}>Narrow grid column</Column>
+</Grid>
+```
+
+  </Tab>
+  <Tab title="Subgrid">
+
+Nest a `Grid` inside a `Column` and pass `as={Column}` to create a subgrid that inherits the parent column count:
+
+```tsx
+import { Grid, Column } from '@carbon/react';
+
+function SubgridLayout() {
+  return (
+    <Grid>
+      <Column sm={4} lg={12}>
+        <Grid>
+          <Column sm={2} lg={4}>Sub-column A</Column>
+          <Column sm={2} lg={4}>Sub-column B</Column>
+          <Column sm={2} lg={4}>Sub-column C</Column>
+        </Grid>
+      </Column>
+    </Grid>
+  );
+}
+```
+
+  </Tab>
+</Tabs>
+
+## Sass usage
+
+<Tabs>
+  <Tab title="CSS Grid">
+
+Install the package:
+
+```bash
+npm install @carbon/grid
+```
+
+Emit the CSS Grid styles in your stylesheet:
+
+```scss
+@use '@carbon/grid';
+
+// Emit all CSS Grid utility classes
+@include grid.css-grid();
+```
+
+Then use the generated classes in HTML:
+
+```html
+<div class="cds--css-grid">
+  <div class="cds--col-span-4">Column spanning 4</div>
+  <div class="cds--col-span-12">Column spanning 12</div>
+</div>
+```
+
+  </Tab>
+  <Tab title="Flex Grid">
+
+```scss
+@use '@carbon/grid';
+
+// Emit flex-grid utility classes
+@include grid.flex-grid();
+```
+
+HTML usage with flex-grid classes:
+
+```html
+<div class="cds--grid">
+  <div class="cds--row">
+    <div class="cds--col-sm-4 cds--col-md-4 cds--col-lg-8">
+      Left
+    </div>
+    <div class="cds--col-sm-4 cds--col-md-4 cds--col-lg-8">
+      Right
+    </div>
+  </div>
+</div>
+```
+
+  </Tab>
+  <Tab title="Breakpoint mixins">
+
+Use breakpoint mixins from `@carbon/layout` for responsive styles:
+
+```scss
+@use '@carbon/grid/scss/breakpoint' as *;
+
+.my-component {
+  padding: 1rem;
+
+  @include breakpoint('md') {
+    padding: 2rem;
+  }
+
+  @include breakpoint('lg') {
+    padding: 3rem;
+  }
+}
+```
+
+For a range between two breakpoints:
+
+```scss
+@use '@carbon/grid/scss/breakpoint' as *;
+
+.my-component {
+  @include breakpoint-between('md', 'xlg') {
+    display: flex;
+  }
+}
+```
+
+  </Tab>
+</Tabs>
+
+## JavaScript breakpoint utilities
+
+The `@carbon/layout` package exposes breakpoint data and helpers for JavaScript:
+
+```js
+import { breakpoints, breakpointUp, breakpointDown } from '@carbon/layout';
+
+console.log(breakpoints.lg.width);   // '66rem'
+console.log(breakpoints.lg.columns); // 16
+
+// Media query strings
+console.log(breakpointUp('md'));   // '@media (min-width: 42rem)'
+console.log(breakpointDown('lg')); // '@media (max-width: 66rem)'
+```
+
+<Note>
+  The CSS Grid implementation is the preferred approach for new projects. The legacy flex-grid (`cds--grid` / `cds--row` / `cds--col-*`) remains supported for backwards compatibility.
+</Note>

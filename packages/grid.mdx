@@ -1,0 +1,206 @@
+---
+title: "@carbon/grid"
+description: Carbon's 16-column responsive grid — Sass mixins and CSS class utilities for flex and CSS Grid layouts.
+---
+
+`@carbon/grid` provides the Carbon Design System's responsive grid
+implementation. It supports both a traditional flex-based grid and a modern CSS
+Grid approach, and uses the breakpoints and spacing scale defined in
+`@carbon/layout`.
+
+**Current version:** `11.52.0`
+
+## Installation
+
+<CodeGroup>
+
+```bash npm
+npm install @carbon/grid
+```
+
+```bash yarn
+yarn add @carbon/grid
+```
+
+```bash pnpm
+pnpm add @carbon/grid
+```
+
+</CodeGroup>
+
+## Grid concepts
+
+| Concept | Value |
+| ------- | ----- |
+| Columns | 16 (at `lg` and above), 8 at `md`, 4 at `sm` |
+| Default gutter | 32px (2rem) |
+| Condensed gutter | 2px (1px per side) |
+| Narrow gutter | 16px hanging into the outer margin |
+| Prefix | `cds--` |
+
+## Breakpoints
+
+Carbon defines five named breakpoints, sourced from `@carbon/layout`:
+
+| Name | Width | Columns | Margin |
+| ---- | ----- | ------- | ------ |
+| `sm` | 320px (20rem) | 4 | 0 |
+| `md` | 672px (42rem) | 8 | 16px |
+| `lg` | 1056px (66rem) | 16 | 16px |
+| `xlg` | 1312px (82rem) | 16 | 16px |
+| `max` | 1584px (99rem) | 16 | 24px |
+
+## Sass setup
+
+```scss
+@use '@carbon/grid';
+
+// Emit the flex-grid CSS classes
+@include grid.flex-grid();
+```
+
+Or emit from `@carbon/styles`:
+
+```scss
+@use '@carbon/styles/scss/grid';
+```
+
+## Using CSS classes
+
+### Basic 4-column layout
+
+```html
+<div class="cds--grid">
+  <div class="cds--row">
+    <div class="cds--col">1/4</div>
+    <div class="cds--col">1/4</div>
+    <div class="cds--col">1/4</div>
+    <div class="cds--col">1/4</div>
+  </div>
+</div>
+```
+
+### Responsive column spans
+
+Columns can be constrained per breakpoint using `cds--col-<bp>-<span>`:
+
+```html
+<div class="cds--grid">
+  <div class="cds--row">
+    <!-- Full width on sm, half on md, quarter on lg -->
+    <div class="cds--col-sm-4 cds--col-md-4 cds--col-lg-4">Content</div>
+    <div class="cds--col-sm-4 cds--col-md-4 cds--col-lg-4">Content</div>
+    <div class="cds--col-sm-4 cds--col-md-4 cds--col-lg-4">Content</div>
+    <div class="cds--col-sm-4 cds--col-md-4 cds--col-lg-4">Content</div>
+  </div>
+</div>
+```
+
+### Grid variants
+
+```html
+<!-- Standard grid with default gutters -->
+<div class="cds--grid">...</div>
+
+<!-- Condensed gutters (2px) -->
+<div class="cds--grid cds--grid--condensed">...</div>
+
+<!-- Narrow gutters (hanging columns) -->
+<div class="cds--grid cds--grid--narrow">...</div>
+
+<!-- Full-width (no max-width constraint) -->
+<div class="cds--grid cds--grid--full-width">...</div>
+```
+
+## React components
+
+`@carbon/react` re-exports Grid and Column as React components backed by the
+same class system:
+
+```tsx
+import { Grid, Column } from '@carbon/react';
+
+function PageLayout() {
+  return (
+    <Grid>
+      <Column sm={4} md={4} lg={8}>
+        <p>First half</p>
+      </Column>
+      <Column sm={4} md={4} lg={8}>
+        <p>Second half</p>
+      </Column>
+    </Grid>
+  );
+}
+```
+
+Column span props match the breakpoint names: `sm`, `md`, `lg`, `xlg`, `max`.
+Each accepts a number (column span) or an object `{ span, offset }`:
+
+```tsx
+<Column sm={4} md={{ span: 4, offset: 2 }} lg={6}>
+  Content with offset on md
+</Column>
+```
+
+### FlexGrid
+
+Use `FlexGrid` for the flex-based implementation (identical API to `Grid` for
+most use cases):
+
+```tsx
+import { FlexGrid, Column } from '@carbon/react';
+
+function Example() {
+  return (
+    <FlexGrid condensed>
+      <Column sm={2} lg={8}>Left</Column>
+      <Column sm={2} lg={8}>Right</Column>
+    </FlexGrid>
+  );
+}
+```
+
+## Sass mixins
+
+### Breakpoint helpers
+
+```scss
+@use '@carbon/grid';
+
+.my-component {
+  // Styles apply at and above the md breakpoint
+  @include grid.breakpoint('md') {
+    display: flex;
+  }
+
+  // Styles apply between sm and lg
+  @include grid.breakpoint-between('sm', 'lg') {
+    padding: 1rem;
+  }
+
+  // Styles apply below md
+  @include grid.breakpoint-down('md') {
+    display: block;
+  }
+}
+```
+
+### Custom grid with mixins
+
+```scss
+@use '@carbon/grid';
+
+.my-grid {
+  @include grid.make-container();
+}
+
+.my-row {
+  @include grid.make-row();
+}
+
+.my-col {
+  @include grid.make-col-ready();
+  @include grid.make-col(8, 16);
+}
+```

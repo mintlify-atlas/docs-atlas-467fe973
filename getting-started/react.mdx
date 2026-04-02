@@ -1,0 +1,232 @@
+---
+title: "React"
+description: "Get started with @carbon/react — React components for the Carbon Design System."
+---
+
+`@carbon/react` is the primary React package for the Carbon Design System. It provides all Carbon components, re-exports styles from `@carbon/styles`, and re-exports icons from `@carbon/icons-react`.
+
+## Prerequisites
+
+- Node.js with npm, Yarn, or pnpm
+- A React application (React 16.8.6 or later)
+- [Dart Sass](https://www.npmjs.com/package/sass) (`sass ^1.33.0`) configured in your bundler
+
+<Steps>
+
+<Step title="Install @carbon/react">
+
+Install the package and its peer dependencies.
+
+<CodeGroup>
+
+```bash npm
+npm install @carbon/react
+```
+
+```bash yarn
+yarn add @carbon/react
+```
+
+```bash pnpm
+pnpm add @carbon/react
+```
+
+</CodeGroup>
+
+`@carbon/react` has the following peer dependencies:
+
+| Peer dependency | Version range                                  |
+| --------------- | ---------------------------------------------- |
+| `react`         | `^16.8.6 \| ^17.0.1 \| ^18.2.0 \| ^19.0.0`  |
+| `react-dom`     | `^16.8.6 \| ^17.0.1 \| ^18.2.0 \| ^19.0.0`  |
+| `react-is`      | `^16.13.1 \| ^17.0.2 \| ^18.3.1 \| ^19.0.0` |
+| `sass`          | `^1.33.0`                                      |
+
+</Step>
+
+<Step title="Configure Sass">
+
+`@carbon/react` requires [Dart Sass](https://www.npmjs.com/package/sass) to compile styles. Install it if you haven't already:
+
+```bash npm
+npm install --save-dev sass
+```
+
+You also need to configure Sass to resolve packages from `node_modules`. Add `node_modules` to the `includePaths` option in your bundler configuration.
+
+<CodeGroup>
+
+```js vite.config.js
+export default {
+  css: {
+    preprocessorOptions: {
+      scss: {
+        includePaths: ['node_modules'],
+      },
+    },
+  },
+};
+```
+
+```js webpack.config.js
+{
+  loader: 'sass-loader',
+  options: {
+    sassOptions: {
+      includePaths: ['node_modules'],
+    },
+  },
+}
+```
+
+```json .sassrc (Parcel)
+{
+  "includePaths": ["node_modules"]
+}
+```
+
+</CodeGroup>
+
+For framework-specific guides, see:
+- [Next.js with Sass](https://nextjs.org/docs/app/guides/sass)
+- [Remix with Sass](https://remix.run/docs/en/1.18.0/guides/styling#css-preprocessors)
+- [Gatsby with Sass](https://www.gatsbyjs.com/docs/how-to/styling/sass/)
+
+</Step>
+
+<Step title="Import styles">
+
+Import Carbon styles in your global Sass entry point. You can bring in all styles at once or import only the components you need.
+
+```scss styles/index.scss
+/* Bring in all Carbon styles */
+@use '@carbon/react';
+```
+
+To reduce bundle size, import only the components you use:
+
+```scss styles/index.scss
+/* Import only specific component styles */
+@use '@carbon/react/scss/components/button';
+@use '@carbon/react/scss/components/text-input';
+@use '@carbon/react/scss/components/modal';
+```
+
+<Note>
+  Module paths in `@carbon/react` and `@carbon/styles` are synonymous.
+  `@carbon/react` re-exports everything from `@carbon/styles`, so
+  `@carbon/react/scss/components/button` and
+  `@carbon/styles/scss/components/button` refer to the same file.
+</Note>
+
+</Step>
+
+<Step title="Use a component">
+
+Import and render Carbon components directly from `@carbon/react`.
+
+```tsx App.tsx
+import { Button } from '@carbon/react';
+
+function App() {
+  return (
+    <Button kind="primary" size="md" onClick={() => console.log('clicked')}>
+      Get started
+    </Button>
+  );
+}
+
+export default App;
+```
+
+</Step>
+
+</Steps>
+
+## Button props
+
+The `Button` component accepts the following key props:
+
+| Prop               | Type                                                                                            | Default     | Description                                                          |
+| ------------------ | ----------------------------------------------------------------------------------------------- | ----------- | -------------------------------------------------------------------- |
+| `kind`             | `'primary' \| 'secondary' \| 'tertiary' \| 'ghost' \| 'danger' \| 'danger--ghost' \| 'danger--tertiary' \| 'danger--primary'` | `'primary'` | Visual style of the button.                                         |
+| `size`             | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl' \| '2xl'`                                             | —           | Size of the button.                                                  |
+| `disabled`         | `boolean`                                                                                       | —           | Disables the button.                                                 |
+| `href`             | `string`                                                                                        | —           | Renders the button as an `<a>` element when provided.                |
+| `renderIcon`       | `React.ElementType`                                                                             | —           | Icon component to render inside the button.                          |
+| `iconDescription`  | `string`                                                                                        | —           | Required when `renderIcon` is set and no children are provided.      |
+| `hasIconOnly`      | `boolean`                                                                                       | `false`     | Renders an icon-only button.                                         |
+| `isExpressive`     | `boolean`                                                                                       | —           | Applies expressive styling. Only applies to large/default size.      |
+
+### Icon button example
+
+```tsx IconButtonExample.tsx
+import { Button } from '@carbon/react';
+import { Add } from '@carbon/react/icons';
+
+function AddButton() {
+  return (
+    <Button
+      hasIconOnly
+      renderIcon={Add}
+      iconDescription="Add item"
+      kind="primary"
+      size="md"
+      tooltipPosition="bottom"
+    />
+  );
+}
+```
+
+## Icons
+
+`@carbon/react` re-exports icons from `@carbon/icons-react`. Import them from the `@carbon/react/icons` entry point:
+
+```tsx
+import { Add, Close, ChevronDown } from '@carbon/react/icons';
+```
+
+For the full icon library, see the [Carbon icon library](https://carbondesignsystem.com/elements/icons/library/).
+
+## TypeScript
+
+TypeScript definitions are available and in progress for all components. If you encounter type errors from the package, add `skipLibCheck: true` to your `tsconfig.json`:
+
+```json tsconfig.json
+{
+  "compilerOptions": {
+    "skipLibCheck": true
+  }
+}
+```
+
+## Server-side rendering
+
+The `@carbon/react` package entry point includes the `'use client'` directive. All Carbon React components are client-side components. When using a React Server Components framework such as Next.js App Router, wrap Carbon components in your own `'use client'` boundary:
+
+```tsx components/MyButton.tsx
+'use client';
+
+import { Button } from '@carbon/react';
+
+export function MyButton({ children }: { children: React.ReactNode }) {
+  return <Button kind="primary">{children}</Button>;
+}
+```
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Component reference" icon="cube" href="/components/overview">
+    Browse all available Carbon React components.
+  </Card>
+  <Card title="Theming" icon="palette" href="/foundation/themes">
+    Learn how to apply and customize Carbon themes.
+  </Card>
+  <Card title="Sass styles" icon="code" href="/getting-started/sass-styles">
+    Use Carbon styles directly without the React package.
+  </Card>
+  <Card title="Storybook" icon="book-open" href="https://react.carbondesignsystem.com/">
+    Explore live component demos and API docs.
+  </Card>
+</CardGroup>

@@ -1,0 +1,205 @@
+---
+title: "@carbon/type"
+description: Typography scale tokens, IBM Plex font families, and type-style mixins for the Carbon Design System.
+---
+
+`@carbon/type` provides IBM Design Language typography: type scale, type style
+tokens, IBM Plex font-face declarations, and helper Sass mixins. Carbon
+applications use this package through `@carbon/styles`, but you can also depend
+on it directly for custom typography work.
+
+**Current version:** `11.56.0`
+
+## Installation
+
+<CodeGroup>
+
+```bash npm
+npm install @carbon/type
+```
+
+```bash yarn
+yarn add @carbon/type
+```
+
+```bash pnpm
+pnpm add @carbon/type
+```
+
+</CodeGroup>
+
+## Features
+
+| Feature | Description |
+| ------- | ----------- |
+| Font face | IBM Plex font-face declarations (loaded via CDN or local) |
+| Type reset | High-level CSS reset for `html`, `body`, and common elements |
+| Font family | Font stack helpers for all IBM Plex variants |
+| Type scale | Numeric step-based scale (`type-scale(1)` through `type-scale(10)` etc.) |
+| Type styles | Named token styles such as `body-long-01`, `productive-heading-03` |
+| Type classes | Utility CSS classes for rapid prototyping |
+
+## Basic Sass usage
+
+```scss
+@use '@carbon/type';
+
+// Apply the base reset
+@include type.reset();
+
+// Apply default styles to h1–h6, p, etc.
+@include type.default-type();
+
+// Apply a named type style to a selector
+.page-title {
+  @include type.type-style('productive-heading-05');
+}
+
+// Apply a fluid (expressive) type style
+.hero-heading {
+  @include type.type-style('expressive-heading-06', true);
+}
+```
+
+<Info>
+  When using `@carbon/react`, import type utilities via the re-exported path:
+  `@use '@carbon/react/scss/type'`.
+</Info>
+
+## Type styles
+
+Instead of working with a raw scale, Carbon defines semantic type style tokens.
+They carry `font-size`, `font-weight`, `line-height`, `letter-spacing`, and
+optional fluid responsive behaviour.
+
+### Productive styles (fixed)
+
+Used in product UI where space is constrained:
+
+| Token | Usage |
+| ----- | ----- |
+| `body-compact-01` | Short-form body copy, tight leading |
+| `body-compact-02` | Short-form body copy, larger |
+| `body-01` | Default body copy |
+| `body-02` | Default body copy, larger |
+| `label-01` | Field labels, captions |
+| `label-02` | Larger field labels |
+| `helper-text-01` | Helper text, footnotes |
+| `code-01` | Inline code |
+| `code-02` | Block code |
+| `productive-heading-01` | Small component headings |
+| `productive-heading-02` | Medium headings |
+| `productive-heading-03` | Section headings |
+| `productive-heading-04` | Card and panel headings |
+| `productive-heading-05` | Page headings |
+| `productive-heading-06` | Large page headings |
+| `productive-heading-07` | Extra-large page headings |
+
+### Expressive styles (fluid)
+
+Used in marketing and editorial contexts. Pass `true` as the second argument to
+`type-style` to enable fluid scaling:
+
+| Token | Usage |
+| ----- | ----- |
+| `expressive-heading-01` – `06` | Scalable headings for editorial content |
+| `display-01` – `04` | Display-level headings |
+| `quotation-01` – `02` | Pull quotes |
+| `fluid-heading-03` – `06` | Fluid heading variants |
+
+```scss
+.editorial-hero {
+  @include type.type-style('expressive-heading-05', true);
+}
+```
+
+## Type scale
+
+The raw numeric scale is available via the `type-scale` function and mixin,
+though using named type styles is preferred:
+
+```scss
+@use '@carbon/type';
+
+.custom {
+  // Function — returns the font-size value
+  font-size: type.type-scale(4);
+
+  // Mixin — sets font-size directly
+  @include type.type-scale(7);
+}
+```
+
+## IBM Plex font families
+
+`@carbon/type` defines font stacks for every IBM Plex variant.
+
+### Font-face declaration
+
+```scss
+@use '@carbon/type';
+
+// Emit @font-face rules (uses Akamai CDN)
+@include type.font-face();
+```
+
+### Font family helpers
+
+```scss
+@use '@carbon/type';
+
+.code-block {
+  font-family: type.font-family('mono');
+}
+
+.body-copy {
+  @include type.font-family('sans');
+}
+```
+
+Available family keys: `mono`, `sans`, `sans-arabic`, `sans-devanagari`,
+`sans-hebrew`, `sans-thai`, `sans-thai-looped`, `serif`.
+
+## Utility CSS classes
+
+Generate utility classes to apply type properties directly in HTML:
+
+```scss
+@use '@carbon/type';
+
+:root {
+  @include type.type-classes();
+}
+```
+
+Then apply in markup:
+
+```html
+<span class="cds--type-mono">Monospace text</span>
+<span class="cds--type-semibold">Semibold text</span>
+<p class="cds--type-body-01">Body copy paragraph</p>
+```
+
+| Class | Effect |
+| ----- | ------ |
+| `.cds--type-mono` | IBM Plex Mono font |
+| `.cds--type-sans` | IBM Plex Sans font |
+| `.cds--type-serif` | IBM Plex Serif font |
+| `.cds--type-light` | font-weight: 300 |
+| `.cds--type-regular` | font-weight: 400 |
+| `.cds--type-semibold` | font-weight: 600 |
+| `.cds--type-italic` | font-style: italic |
+| `.cds--type-<style>` | Apply named type style |
+
+## CSS reset
+
+```scss
+@use '@carbon/type';
+
+:root {
+  @include type.reset();
+}
+```
+
+Sets `font-size`, `font-family`, `text-rendering` on `html` and `body`, and
+maps `strong` to the semibold weight.

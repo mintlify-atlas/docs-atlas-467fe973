@@ -1,0 +1,237 @@
+---
+title: "Theming"
+description: Applying and customizing Carbon themes in your application
+---
+
+Carbon ships four built-in themes and a flexible theming system based on CSS custom properties. You can apply a theme globally, to a page zone, or mix themes within the same view.
+
+## Built-in themes
+
+| Token name | Description |
+|---|---|
+| `white` | Light theme; default. Uses a white background. |
+| `g10` | Light gray theme. Uses `gray-10` (`#f4f4f4`) as the background. |
+| `g90` | Dark theme. Uses `gray-90` (`#262626`) as the background. |
+| `g100` | Darkest theme. Uses `gray-100` (`#161616`) as the background. |
+
+`g90` and `g100` are dark-mode themes; `white` and `g10` are light-mode themes.
+
+## Setting a theme with React
+
+<Tabs>
+  <Tab title="Inline theme zone">
+    Use `<Theme>` to apply a theme to a section of the UI. Every Carbon component rendered inside it will use the token values from that theme.
+
+    ```tsx
+    import { Theme } from '@carbon/react';
+
+    function ExamplePage() {
+      return (
+        <div>
+          <h1>Page title (default/white theme)</h1>
+          <Theme theme="g100">
+            <p>This section uses the g100 dark theme.</p>
+          </Theme>
+        </div>
+      );
+    }
+    ```
+
+    `Theme` renders a `<div>` by default and resets the `Layer` depth to 1 inside the zone.
+  </Tab>
+  <Tab title="Global theme">
+    Use `<GlobalTheme>` to declare the application-wide theme in React context. It does **not** apply CSS on its own—you pair it with Sass to emit the CSS custom properties on the appropriate selector.
+
+    ```tsx
+    import { useEffect } from 'react';
+    import { GlobalTheme } from '@carbon/react';
+
+    function App() {
+      const theme = 'g100'; // e.g. from user preferences
+
+      useEffect(() => {
+        document.documentElement.dataset.carbonTheme = theme;
+      }, [theme]);
+
+      return (
+        <GlobalTheme theme={theme}>
+          <YourApp />
+        </GlobalTheme>
+      );
+    }
+    ```
+
+    Then in Sass, bind the data attribute to the appropriate theme tokens:
+
+    ```scss
+    @use '@carbon/styles/scss/theme';
+    @use '@carbon/styles/scss/themes';
+
+    :root[data-carbon-theme='g100'] {
+      @include theme.theme(themes.$g100);
+    }
+    ```
+  </Tab>
+</Tabs>
+
+### The `as` prop
+
+`Theme` is polymorphic. Use the `as` prop to render any HTML element or custom component as the theme container:
+
+```tsx
+<Theme as="section" theme="g90">
+  <ChildComponent />
+</Theme>
+```
+
+### Reading the current theme
+
+The `useTheme` hook returns the active theme value from the nearest `Theme` or `GlobalTheme` ancestor:
+
+```tsx
+import { useTheme } from '@carbon/react';
+
+function MyComponent() {
+  const { theme } = useTheme();
+
+  return <p>Active theme: {theme}</p>;
+}
+```
+
+## Applying themes with Sass
+
+<Tabs>
+  <Tab title="Global (root)">
+    Apply a theme to the entire document by including the `theme()` mixin on `:root`:
+
+    ```scss
+    @use '@carbon/styles/scss/theme';
+    @use '@carbon/styles/scss/themes';
+
+    :root {
+      @include theme.theme(themes.$g100);
+    }
+    ```
+
+    This emits all `--cds-*` CSS custom properties for the `g100` theme on the root element.
+  </Tab>
+  <Tab title="Zone (scoped selector)">
+    Scope a theme to a portion of the page using a CSS class or data attribute:
+
+    ```scss
+    @use '@carbon/styles/scss/theme';
+    @use '@carbon/styles/scss/themes';
+
+    .my-dark-zone {
+      @include theme.theme(themes.$g100);
+    }
+
+    :root[data-carbon-theme='g10'] {
+      @include theme.theme(themes.$g10);
+    }
+    ```
+
+    For zone theming to work with React's `<Theme>` component, include the zone stylesheet:
+
+    ```scss
+    @use '@carbon/react/scss/zone';
+    ```
+
+    This is automatically included when you `@use '@carbon/react'`.
+  </Tab>
+</Tabs>
+
+## CSS custom properties
+
+In Carbon v11, every design token is surfaced as a CSS custom property prefixed with `--cds-`. These are emitted when you call `theme.theme()` or when the zone classes are applied:
+
+```css
+/* Example tokens emitted by @include theme.theme(themes.$g100) */
+--cds-background: #161616;
+--cds-text-primary: #f4f4f4;
+--cds-interactive: #4589ff;
+--cds-layer-01: #262626;
+```
+
+You can reference these in your own CSS:
+
+```scss
+@use '@carbon/styles/scss/theme';
+
+.my-component {
+  background: theme.$background;
+  color: theme.$text-primary;
+}
+```
+
+Or directly as custom properties in plain CSS:
+
+```css
+.my-component {
+  background: var(--cds-background);
+  color: var(--cds-text-primary);
+}
+```
+
+## Creating a custom theme
+
+Override individual tokens by passing a map to `theme.theme()`:
+
+```scss
+@use '@carbon/styles/scss/theme';
+@use '@carbon/styles/scss/themes';
+
+:root {
+  // Start from an existing theme, then override tokens
+  @include theme.theme(themes.$white, (
+    interactive: #0f62fe,
+    background: #ffffff,
+    text-primary: #161616,
+  ));
+}
+```
+
+## Dark mode
+
+Combine `usePrefersDarkScheme` with `GlobalTheme` to follow the system preference:
+
+```tsx
+import { GlobalTheme, usePrefersDarkScheme } from '@carbon/react';
+import { useEffect } from 'react';
+
+function App() {
+  const prefersDark = usePrefersDarkScheme();
+  const theme = prefersDark ? 'g100' : 'white';
+
+  useEffect(() => {
+    document.documentElement.dataset.carbonTheme = theme;
+  }, [theme]);
+
+  return (
+    <GlobalTheme theme={theme}>
+      <YourApp />
+    </GlobalTheme>
+  );
+}
+```
+
+Pair this with a Sass media query to apply theme tokens before JavaScript loads:
+
+```scss
+@use '@carbon/styles/scss/theme';
+@use '@carbon/styles/scss/themes';
+
+:root {
+  @include theme.theme(themes.$white);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    @include theme.theme(themes.$g100);
+  }
+}
+```
+
+<Note>
+  `usePrefersDarkScheme` uses `window.matchMedia('(prefers-color-scheme: dark)')` internally. It returns `false` during server-side rendering.
+</Note>

@@ -1,0 +1,394 @@
+---
+title: "Overlays"
+description: Modal, Tooltip, Popover, Toggletip, OverflowMenu, and overlay components from @carbon/react.
+---
+
+Overlay components render content above the main page. Carbon overlays manage focus trapping, keyboard dismissal (Escape), and ARIA roles automatically.
+
+## Modal
+
+`Modal` is a transactional dialog. It traps focus, blocks the page, and requires explicit user action to dismiss.
+
+```tsx
+import { Modal } from '@carbon/react';
+
+function DeleteConfirmation({ open, onClose }) {
+  return (
+    <Modal
+      open={open}
+      modalHeading="Delete virtual server"
+      modalLabel="Confirm action"
+      primaryButtonText="Delete"
+      secondaryButtonText="Cancel"
+      danger
+      onRequestClose={onClose}
+      onRequestSubmit={() => {
+        deleteServer();
+        onClose();
+      }}
+    >
+      <p>
+        Are you sure you want to delete <strong>my-server-01</strong>? This action
+        cannot be undone.
+      </p>
+    </Modal>
+  );
+}
+```
+
+### Sizes
+
+```tsx
+<Modal size="xs" ...>Extra small (320px)</Modal>
+<Modal size="sm" ...>Small (480px)</Modal>
+<Modal size="md" ...>Medium (640px, default)</Modal>
+<Modal size="lg" ...>Large (768px)</Modal>
+```
+
+### Passive modal (no action buttons)
+
+```tsx
+<Modal
+  open={open}
+  passiveModal
+  modalHeading="Terms of service"
+  onRequestClose={onClose}
+>
+  <p>Read-only content goes here.</p>
+</Modal>
+```
+
+### Loading state
+
+```tsx
+<Modal
+  open={open}
+  modalHeading="Deploying resources"
+  primaryButtonText="Deploy"
+  secondaryButtonText="Cancel"
+  loadingStatus="active"
+  loadingDescription="Deploying..."
+  onRequestSubmit={deploy}
+  onRequestClose={onClose}
+>
+  <p>This may take a few minutes.</p>
+</Modal>
+```
+
+### Modal props
+
+<ParamField path="open" type="boolean">
+  Controls whether the modal is visible.
+</ParamField>
+
+<ParamField path="modalHeading" type="ReactNode">
+  Title shown in the modal header.
+</ParamField>
+
+<ParamField path="modalLabel" type="ReactNode">
+  Secondary label shown above the heading (e.g. a category name).
+</ParamField>
+
+<ParamField path="primaryButtonText" type="ReactNode">
+  Label for the primary (submit) action button.
+</ParamField>
+
+<ParamField path="secondaryButtonText" type="ReactNode">
+  Label for the secondary (cancel/back) action button.
+</ParamField>
+
+<ParamField path="danger" type="boolean" default="false">
+  Renders the primary button as a danger button.
+</ParamField>
+
+<ParamField path="passiveModal" type="boolean" default="false">
+  Removes action buttons. Useful for informational content.
+</ParamField>
+
+<ParamField path="onRequestClose" type="(event) => void">
+  Called when the close button, Escape key, or secondary button is activated (unless `onSecondarySubmit` is set).
+</ParamField>
+
+<ParamField path="onRequestSubmit" type="(event) => void">
+  Called when the primary button is clicked.
+</ParamField>
+
+<ParamField path="onSecondarySubmit" type="(event) => void">
+  Optional separate handler for the secondary button.
+</ParamField>
+
+<ParamField path="primaryButtonDisabled" type="boolean" default="false">
+  Disables the primary action button.
+</ParamField>
+
+<ParamField path="size" type='"xs" | "sm" | "md" | "lg"' default='"md"'>
+  Width of the modal container.
+</ParamField>
+
+<ParamField path="hasScrollingContent" type="boolean" default="false">
+  Adds a scroll region and fade gradient for long content.
+</ParamField>
+
+<ParamField path="loadingStatus" type='"inactive" | "active" | "finished" | "error"' default='"inactive"'>
+  Replaces the primary button text with an `InlineLoading` indicator.
+</ParamField>
+
+<ParamField path="preventCloseOnClickOutside" type="boolean">
+  Prevents closing when clicking the backdrop. Note: non-passive modals should not be dismissable by clicking outside.
+</ParamField>
+
+<ParamField path="selectorPrimaryFocus" type="string" default='"[data-modal-primary-focus]"'>
+  CSS selector for the element that should receive initial focus when the modal opens.
+</ParamField>
+
+---
+
+## ComposedModal
+
+`ComposedModal` with `ModalHeader`, `ModalBody`, and `ModalFooter` gives you full compositional control.
+
+```tsx
+import {
+  ComposedModal,
+  ModalHeader,
+  ModalBody,
+  ModalFooter,
+  TextInput,
+} from '@carbon/react';
+
+<ComposedModal open={open} onClose={onClose}>
+  <ModalHeader title="Create project" label="Projects" />
+  <ModalBody>
+    <TextInput
+      id="project-name"
+      labelText="Project name"
+      placeholder="my-project"
+    />
+  </ModalBody>
+  <ModalFooter
+    primaryButtonText="Create"
+    secondaryButtonText="Cancel"
+    onRequestSubmit={handleSubmit}
+    onRequestClose={onClose}
+  />
+</ComposedModal>
+```
+
+---
+
+## Tooltip
+
+`Tooltip` wraps any focusable trigger and shows a descriptive label on hover/focus. The content should be non-interactive text only.
+
+```tsx
+import { Tooltip, Button } from '@carbon/react';
+
+// Description tooltip (aria-describedby)
+<Tooltip description="This action cannot be undone" align="bottom">
+  <Button kind="danger">Delete</Button>
+</Tooltip>
+
+// Label tooltip (aria-labelledby — replaces the child's accessible name)
+<Tooltip label="Upload file" align="top">
+  <button type="button">
+    <Upload />
+  </button>
+</Tooltip>
+```
+
+### Tooltip props
+
+<ParamField path="description" type="ReactNode">
+  Text rendered in the tooltip using `aria-describedby`. Supplements the child's own accessible name.
+</ParamField>
+
+<ParamField path="label" type="ReactNode">
+  Text rendered using `aria-labelledby`. Replaces the child's accessible name. Takes precedence over `description`.
+</ParamField>
+
+<ParamField path="align" type="PopoverAlignment" default='"bottom"'>
+  Placement of the tooltip relative to the trigger. One of `"top"`, `"bottom"`, `"left"`, `"right"`, `"top-start"`, `"top-end"`, `"bottom-start"`, `"bottom-end"`, etc.
+</ParamField>
+
+<ParamField path="enterDelayMs" type="number" default="100">
+  Milliseconds to wait before showing the tooltip on hover.
+</ParamField>
+
+<ParamField path="leaveDelayMs" type="number" default="300">
+  Milliseconds to wait before hiding the tooltip after the cursor leaves.
+</ParamField>
+
+<ParamField path="defaultOpen" type="boolean" default="false">
+  Shows the tooltip on first render.
+</ParamField>
+
+<ParamField path="closeOnActivation" type="boolean" default="false">
+  Closes the tooltip when the trigger is activated (clicked or Enter pressed).
+</ParamField>
+
+<ParamField path="highContrast" type="boolean">
+  Uses the high-contrast tooltip theme.
+</ParamField>
+
+---
+
+## Toggletip
+
+`Toggletip` is like a tooltip but with interactive content. It opens/closes on click and can contain links, buttons, or any focusable elements.
+
+```tsx
+import { Toggletip, ToggletipButton, ToggletipContent, ToggletipActions } from '@carbon/react';
+import { Information } from '@carbon/icons-react';
+
+<Toggletip align="bottom">
+  <ToggletipButton label="Additional information">
+    <Information />
+  </ToggletipButton>
+  <ToggletipContent>
+    <p>This field accepts ISO 8601 date strings.</p>
+    <ToggletipActions>
+      <a href="/docs/dates">Read more</a>
+    </ToggletipActions>
+  </ToggletipContent>
+</Toggletip>
+```
+
+<Note>
+  Use `Tooltip` for non-interactive descriptions and `Toggletip` whenever the popover content includes interactive elements such as links or buttons.
+</Note>
+
+---
+
+## Popover
+
+`Popover` is the low-level positioning primitive used by `Tooltip`, `Toggletip`, and other components. Use it directly when you need custom floating content.
+
+```tsx
+import { Popover, PopoverContent } from '@carbon/react';
+import { useState } from 'react';
+
+function CustomPopover() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <Popover
+      open={open}
+      align="bottom-start"
+      caret
+      onRequestClose={() => setOpen(false)}
+    >
+      <button type="button" onClick={() => setOpen(!open)}>
+        Open popover
+      </button>
+      <PopoverContent>
+        <p style={{ padding: '1rem' }}>Custom popover content</p>
+      </PopoverContent>
+    </Popover>
+  );
+}
+```
+
+### Popover props
+
+<ParamField path="open" type="boolean" required>
+  Controls whether the popover is visible.
+</ParamField>
+
+<ParamField path="align" type="PopoverAlignment" default='"bottom"'>
+  Placement relative to the trigger. Full list: `"top"`, `"top-start"`, `"top-end"`, `"bottom"`, `"bottom-start"`, `"bottom-end"`, `"left"`, `"left-start"`, `"left-end"`, `"right"`, `"right-start"`, `"right-end"`.
+</ParamField>
+
+<ParamField path="caret" type="boolean" default="true">
+  Shows the small arrow pointing toward the trigger.
+</ParamField>
+
+<ParamField path="dropShadow" type="boolean" default="true">
+  Renders a drop shadow around the popover.
+</ParamField>
+
+<ParamField path="highContrast" type="boolean" default="false">
+  Uses the high-contrast color variant.
+</ParamField>
+
+<ParamField path="autoAlign" type="boolean" default="false">
+  Automatically repositions to avoid viewport clipping. Requires React v17+.
+</ParamField>
+
+<ParamField path="onRequestClose" type="() => void">
+  Called when focus leaves the popover, Escape is pressed, or a click outside occurs.
+</ParamField>
+
+<ParamField path="isTabTip" type="boolean" default="false">
+  Renders the tab-tip variant (no caret, aligned to tab edges).
+</ParamField>
+
+---
+
+## OverflowMenu
+
+`OverflowMenu` renders a three-dot (or custom icon) trigger that opens a list of actions.
+
+```tsx
+import { OverflowMenu, OverflowMenuItem } from '@carbon/react';
+
+<OverflowMenu aria-label="Row actions">
+  <OverflowMenuItem itemText="Edit" onClick={() => edit()} />
+  <OverflowMenuItem itemText="Duplicate" onClick={() => duplicate()} />
+  <OverflowMenuItem itemText="Delete" isDelete onClick={() => remove()} />
+</OverflowMenu>
+```
+
+### OverflowMenuItem props
+
+<ParamField path="itemText" type="string" required>
+  Label displayed in the menu item.
+</ParamField>
+
+<ParamField path="isDelete" type="boolean" default="false">
+  Styles the item as a destructive action (red text).
+</ParamField>
+
+<ParamField path="disabled" type="boolean" default="false">
+  Disables the menu item.
+</ParamField>
+
+<ParamField path="onClick" type="(event) => void">
+  Called when the item is activated.
+</ParamField>
+
+<ParamField path="href" type="string">
+  Renders the item as an anchor element.
+</ParamField>
+
+---
+
+## Context menu
+
+Carbon provides a `useContextMenu` hook that positions a `Menu` component at the cursor on right-click.
+
+```tsx
+import { Menu, MenuItem, MenuItemDivider } from '@carbon/react';
+import { useContextMenu } from '@carbon/react';
+
+function FileItem({ name }) {
+  const { open, x, y, onClose, ref } = useContextMenu();
+
+  return (
+    <>
+      <div ref={ref}>{name}</div>
+      {open && (
+        <Menu open={open} x={x} y={y} onClose={onClose} label={name}>
+          <MenuItem label="Open" />
+          <MenuItem label="Rename" />
+          <MenuItemDivider />
+          <MenuItem label="Delete" kind="danger" />
+        </Menu>
+      )}
+    </>
+  );
+}
+```
+
+<Note>
+  The context menu is built by combining the `useContextMenu` hook with the `Menu`, `MenuItem`, and `MenuItemDivider` components — there is no separate `ContextMenu` component. See the [OverflowMenu](#overflowmenu) section above for a simpler trigger-based menu.
+</Note>

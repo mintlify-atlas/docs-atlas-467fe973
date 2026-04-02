@@ -1,0 +1,234 @@
+---
+title: "Migration guide"
+description: Upgrading from Carbon v10 to v11 and preparing for v12
+---
+
+This guide covers upgrading from Carbon v10 to v11 and how to use feature flags to prepare incrementally for v12. For the full technical changelog, see the [v11 migration document](https://github.com/carbon-design-system/carbon/blob/main/docs/migration/v11.md) in the source repository.
+
+## v10 to v11 overview
+
+The biggest changes in v11 are package renames, a new CSS class prefix, and a switch from Sass `@import` to `@use`. The `@carbon/upgrade` package provides codemods to automate most of these changes.
+
+### Package renames
+
+| v10 | v11 | Notes |
+|---|---|---|
+| `carbon-components` | `@carbon/styles` | Styles only. Not required if you use `@carbon/react`. |
+| `carbon-components-react` | `@carbon/react` | Main React package; re-exports styles and icons. |
+
+Both deprecated packages (`carbon-components` and `carbon-components-react`) reached end of support on September 30, 2024. They currently re-export their v11 replacements but will not receive further updates.
+
+### CSS prefix: `bx--` → `cds--`
+
+All CSS class names changed from the `bx--` prefix to `cds--`. If you have any hardcoded `bx--` class names in your HTML, Sass, or JavaScript tests, update them to `cds--`.
+
+The prefix is configurable through the Sass config:
+
+```scss
+@use '@carbon/styles' with (
+  $prefix: 'cds'
+);
+```
+
+### Sass: `@import` → `@use`
+
+Carbon v11 requires [Dart Sass](https://sass-lang.com/dart-sass) (the `sass` npm package) and uses the modern Sass module system. `node-sass` and LibSass are no longer supported.
+
+| v10 | v11 |
+|---|---|
+| `@import 'carbon-components/scss/globals/scss/styles.scss';` | `@use '@carbon/styles';` |
+| `@import 'carbon-components/scss/globals/scss/theme';` | `@use '@carbon/styles/scss/theme';` |
+| `@import 'carbon-components/scss/globals/scss/motion';` | `@use '@carbon/styles/scss/motion';` |
+| `@import 'carbon-components/scss/globals/scss/colors';` | `@use '@carbon/styles/scss/colors';` |
+
+The `carbon--` prefix on Sass variables, mixins, and functions has been removed. The Sass module namespace now serves as the scope:
+
+```diff
+- @include carbon--breakpoint(lg) {
++ @include breakpoint(lg) {
+    width: 42%;
+  }
+```
+
+## Migration steps
+
+<Steps>
+  <Step title="Install Dart Sass">
+    Replace `node-sass` with the `sass` package:
+
+    ```bash
+    npm uninstall node-sass
+    npm install --save-dev sass
+    ```
+  </Step>
+  <Step title="Update package names">
+    Install the v11 packages:
+
+    ```bash
+    npm install @carbon/react
+    # or, for web components:
+    npm install @carbon/web-components
+    ```
+
+    Uninstall the deprecated packages when ready:
+
+    ```bash
+    npm uninstall carbon-components carbon-components-react
+    ```
+  </Step>
+  <Step title="Run automated codemods">
+    Use `@carbon/upgrade` to automate common changes. Always start with a clean working directory so you can review the diff.
+
+    Rewrite React imports from `carbon-components-react` to `@carbon/react`:
+
+    ```bash
+    npx @carbon/upgrade migrate update-carbon-components-react-import-to-scoped --write
+    ```
+
+    Update deprecated `size` prop values:
+
+    ```bash
+    npx @carbon/upgrade migrate small-to-size-props --write
+    npx @carbon/upgrade migrate size-prop-updates --write
+    ```
+
+    List all available migrations:
+
+    ```bash
+    npx @carbon/upgrade migrate list
+    ```
+  </Step>
+  <Step title="Update Sass imports">
+    Replace `@import` with `@use` throughout your stylesheets and update import paths:
+
+    ```scss
+    // Before (v10)
+    @import 'carbon-components/scss/globals/scss/styles.scss';
+
+    // After (v11)
+    @use '@carbon/react';
+    ```
+
+    Pass configuration options via the `with` block (they can no longer be set as global variables before the import):
+
+    ```scss
+    // Before (v10)
+    $prefix: 'cds';
+    $css--reset: false;
+    @import 'path/to/carbon';
+
+    // After (v11)
+    @use '@carbon/styles' with (
+      $prefix: 'cds',
+      $css--reset: false
+    );
+    ```
+  </Step>
+  <Step title="Update component APIs">
+    Review the component-level changes. The most common breaking changes:
+
+    - **`Checkbox.onChange`** — signature changed from `(boolean, string, Event) => void` to `(event, { checked, id }) => void`.
+    - **`size` prop values** — `default`, `field`, `small` are no longer valid; use `sm`, `md`, `lg`.
+    - **Removed components** — `Icon`, `ModalWrapper`, `Toolbar` and related, `ToggleSmall`, `ToggleSkeleton`, `SearchFilterButton`, `SearchLayoutButton`.
+    - **`AccordionItem`** — `iconDescription` prop removed (no longer needed).
+    - **`FileUploader`** — converted from class to functional component; `iconDescription` is now required.
+
+    See the [full component changelog](https://github.com/carbon-design-system/carbon/blob/main/docs/migration/v11.md#carbon-components-react) for every component's changes.
+  </Step>
+</Steps>
+
+## The `compat/` Sass entry point
+
+If you want to migrate incrementally, Carbon provides a compatibility theme that combines v10 and v11 tokens. This lets you use the new v11 design tokens while keeping v10 fallbacks for tokens you haven't migrated yet.
+
+```scss
+@use '@carbon/react/scss/compat/themes' as compat;
+@use '@carbon/react/scss/themes';
+@use '@carbon/react/scss/theme' with (
+  $fallback: compat.$g100,
+  $theme: themes.$g100
+);
+@use '@carbon/react';
+
+:root {
+  @include theme.theme();
+}
+```
+
+This sets the current theme to `$g100` and includes the compatibility v10 fallback tokens so existing code referencing old token names continues to work while you update it piece by piece.
+
+## Preparing for v12 with feature flags
+
+All v12 breaking changes are being shipped as `enable-v12-*` feature flags in v11. Enabling these flags lets you adopt the changes at your own pace before v12 is released.
+
+<Note>
+  If every `enable-v12-*` flag is enabled in your project before upgrading to v12, no additional changes are required on those surfaces when v12 ships.
+</Note>
+
+### Enable v12 flags in React
+
+```tsx
+import { FeatureFlags } from '@carbon/react';
+
+root.render(
+  <FeatureFlags
+    enableV12TileDefaultIcons
+    enableV12TileRadioIcons
+    enableV12Overflowmenu
+    enableV12DynamicFloatingStyles
+  >
+    <App />
+  </FeatureFlags>
+);
+```
+
+### Enable v12 flags in Sass
+
+```scss
+@use '@carbon/react' with (
+  $feature-flags: (
+    'enable-v12-tile-radio-icons': true,
+    'enable-v12-structured-list-visible-icons': true,
+    'enable-v12-toggle-reduced-label-spacing': true,
+  )
+);
+```
+
+### v12 flags and codemods
+
+Some `enable-v12-*` flags have codemods that automate the migration:
+
+| Flag | Codemod |
+|---|---|
+| `enable-v12-overflowmenu` | `npx @carbon/upgrade migrate enable-v12-overflowmenu --write` |
+| `enable-v12-tile-default-icons` | `npx @carbon/upgrade migrate enable-v12-tile-default-icons --write` |
+| `enable-v12-tile-radio-icons` | `npx @carbon/upgrade migrate enable-v12-tile-radio-icons --write` |
+| `enable-v12-structured-list-visible-icons` | `npx @carbon/upgrade migrate enable-v12-structured-list-visible-icons --write` |
+
+<Tip>
+  See the [feature flags guide](/guides/feature-flags) for a complete flag reference and usage details.
+</Tip>
+
+## Token renames
+
+Design tokens were renamed in v11. Key categories:
+
+| v10 token | v11 token |
+|---|---|
+| `$ui-background` | `$background` |
+| `$text-01` | `$text-primary` |
+| `$text-02` | `$text-secondary` |
+| `$text-03` | `$text-placeholder` |
+| `$ui-01` | `$layer-01` |
+| `$ui-02` | `$layer-02` |
+| `$interactive-01` | `$interactive` |
+| `$danger-01` | `$button-danger-primary` |
+| `$inverse-01` | `$text-inverse` |
+
+The compatibility theme (`compat/themes`) includes both v10 and v11 token names, allowing gradual migration.
+
+## Resources
+
+- Full v11 migration document: [`docs/migration/v11.md`](https://github.com/carbon-design-system/carbon/blob/main/docs/migration/v11.md)
+- `@carbon/upgrade` package: [`packages/upgrade`](https://github.com/carbon-design-system/carbon/tree/main/packages/upgrade)
+- Carbon migration site: [carbondesignsystem.com/migrating/guide/overview](https://carbondesignsystem.com/migrating/guide/overview)

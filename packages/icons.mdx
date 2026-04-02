@@ -1,0 +1,191 @@
+---
+title: "@carbon/icons-react"
+description: React icon components — 2,000+ icons from the IBM Design Language, with full accessibility support.
+---
+
+Carbon provides icons through two packages:
+
+- **`@carbon/icons-react`** — React components wrapping each icon (recommended for React apps)
+- **`@carbon/icons`** — Framework-agnostic SVG data for vanilla JavaScript, Angular, Vue, and Svelte
+
+Both packages are at version `11.77.0`.
+
+## Installation
+
+<Tabs>
+  <Tab title="React">
+    <CodeGroup>
+
+    ```bash npm
+    npm install @carbon/icons-react
+    ```
+
+    ```bash yarn
+    yarn add @carbon/icons-react
+    ```
+
+    ```bash pnpm
+    pnpm add @carbon/icons-react
+    ```
+
+    </CodeGroup>
+
+    Peer dependency: `react >= 16`
+  </Tab>
+  <Tab title="Vanilla JS / other frameworks">
+    <CodeGroup>
+
+    ```bash npm
+    npm install @carbon/icons
+    ```
+
+    ```bash yarn
+    yarn add @carbon/icons
+    ```
+
+    ```bash pnpm
+    pnpm add @carbon/icons
+    ```
+
+    </CodeGroup>
+  </Tab>
+</Tabs>
+
+## Basic React usage
+
+Import an icon by its PascalCase name from `@carbon/icons-react`:
+
+```tsx
+import { Add } from '@carbon/icons-react';
+
+function Toolbar() {
+  return (
+    <button type="button">
+      <Add />
+    </button>
+  );
+}
+```
+
+Icons are also re-exported through `@carbon/react/icons` if you already depend
+on `@carbon/react`:
+
+```tsx
+import { Add, TrashCan, Settings } from '@carbon/react/icons';
+```
+
+## Size variants
+
+Each icon supports 16px, 20px, 24px, and 32px sizes. The default is **16px**.
+Pass the `size` prop to choose a different size:
+
+```tsx
+import { Add } from '@carbon/icons-react';
+
+function SizedIcons() {
+  return (
+    <>
+      <Add />           {/* 16px default */}
+      <Add size={20} />
+      <Add size={24} />
+      <Add size={32} />
+    </>
+  );
+}
+```
+
+## Accessibility
+
+By default all icons render with `aria-hidden="true"` — they are treated as
+decorative. To make an icon meaningful to assistive technology, supply an
+`aria-label` or `aria-labelledby`:
+
+```tsx
+import { Add } from '@carbon/icons-react';
+
+// Decorative (default — no announcement)
+<Add />
+
+// Meaningful — screen reader announces "Add item"
+<Add aria-label="Add item" />
+
+// Focusable and meaningful
+<Add aria-label="Add item" tabIndex={0} />
+```
+
+When `aria-label` or `aria-labelledby` is present, the component automatically
+sets `role="img"` on the underlying `<svg>`.
+
+## Styling icons
+
+Icons inherit the `currentColor` of their parent by default. Override via the
+`fill` CSS property:
+
+```css
+svg.icon-danger {
+  fill: #da1e28;
+}
+```
+
+```tsx
+import { WarningFilled } from '@carbon/icons-react';
+
+function DangerIcon() {
+  return <WarningFilled className="icon-danger" aria-label="Warning" />;
+}
+```
+
+### Two-tone icons
+
+Some icons have an inner path that can be styled independently using the
+`[data-icon-path="inner-path"]` attribute selector:
+
+```scss
+svg.warning-icon {
+  fill: yellow;
+}
+
+svg.warning-icon [data-icon-path='inner-path'] {
+  fill: black;
+  opacity: 1;
+}
+```
+
+```tsx
+import { WarningFilled } from '@carbon/icons-react';
+
+<WarningFilled className="warning-icon" aria-label="Warning" />
+```
+
+## Vanilla JavaScript usage (`@carbon/icons`)
+
+For non-React environments, import icon data objects and render them using
+`@carbon/icon-helpers`:
+
+```js
+import { getAttributes, toSVG } from '@carbon/icon-helpers';
+import addIcon from '@carbon/icons/es/add/16';
+
+// Render to a DOM node
+const svgNode = toSVG({
+  ...addIcon,
+  attrs: getAttributes(addIcon.attrs),
+});
+document.body.appendChild(svgNode);
+```
+
+Module formats available:
+
+| Path prefix | Module format |
+| ----------- | ------------- |
+| `@carbon/icons/es/` | ES modules |
+| `@carbon/icons/lib/` | CommonJS |
+
+Example import path: `@carbon/icons/es/add/16`, `@carbon/icons/es/trash-can/32`
+
+## Finding icon names
+
+Browse all available icons at the
+[Carbon icon library](https://carbondesignsystem.com/elements/icons/library/).
+Icon component names in `@carbon/icons-react` are the PascalCase transformation
+of the icon's path name — for example `trash-can/16` becomes `TrashCan`.

@@ -1,0 +1,115 @@
+{
+  "projectType": "frontend",
+  "projectName": "Carbon Design System",
+  "projectDescription": "An open-source design system built by IBM providing React and Web Components, Sass styles, design tokens, icons, and foundational elements for building consistent enterprise UIs.",
+  "theme": "willow",
+  "primaryColor": "#040404",
+  "lightColor": "#106aae",
+  "darkColor": "#e0eff3",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "getting-started/react",
+              "getting-started/web-components",
+              "getting-started/sass-styles"
+            ]
+          },
+          {
+            "group": "Foundation",
+            "pages": [
+              "foundation/colors",
+              "foundation/themes",
+              "foundation/typography",
+              "foundation/grid",
+              "foundation/spacing",
+              "foundation/motion",
+              "foundation/icons"
+            ]
+          },
+          {
+            "group": "Components",
+            "pages": [
+              "components/overview",
+              "components/buttons",
+              "components/forms",
+              "components/navigation",
+              "components/data-display",
+              "components/feedback",
+              "components/overlays"
+            ]
+          },
+          {
+            "group": "Guides",
+            "pages": [
+              "guides/theming",
+              "guides/feature-flags",
+              "guides/accessibility",
+              "guides/migration"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Packages",
+        "groups": [
+          {
+            "group": "Component Libraries",
+            "pages": [
+              "packages/carbon-react",
+              "packages/web-components"
+            ]
+          },
+          {
+            "group": "Styles & Tokens",
+            "pages": [
+              "packages/styles",
+              "packages/themes",
+              "packages/colors",
+              "packages/type"
+            ]
+          },
+          {
+            "group": "Layout & Assets",
+            "pages": [
+              "packages/grid",
+              "packages/layout",
+              "packages/icons",
+              "packages/pictograms"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "100+ accessible React components built on IBM Design Language",
+    "Web Components implementation for framework-agnostic usage",
+    "Comprehensive Sass/CSS design tokens and theming system (White, G10, G90, G100 themes)",
+    "IBM Design Language foundational elements: colors, typography (IBM Plex), icons, pictograms",
+    "16-column responsive grid system",
+    "Feature flags for incremental adoption of v12 changes",
+    "Accessibility-first approach with WCAG compliance",
+    "Fluid/AILabel components for AI-enhanced interfaces"
+  ],
+  "publicApiSurface": [
+    "@carbon/react — Button, Modal, DataTable, Dropdown, Tabs, Notification, DatePicker, and 90+ more",
+    "@carbon/web-components — Web Component equivalents of all React components",
+    "@carbon/styles — Sass mixins and CSS custom properties for all component styles",
+    "@carbon/themes — Design tokens: white, g10, g90, g100 color themes",
+    "@carbon/colors — IBM Design Language color palette (Black, Blue, Gray, etc.)",
+    "@carbon/type — Typography scale tokens and IBM Plex font utilities",
+    "@carbon/grid — FlexGrid, Grid, Column, Row layout components and Sass mixins",
+    "@carbon/layout — Spacing scale and container query utilities",
+    "@carbon/motion — Easing curves and duration tokens for animation",
+    "@carbon/icons-react — 2000+ React icon components",
+    "@carbon/icons — Raw SVG icon assets",
+    "@carbon/pictograms-react — IBM pictogram React components",
+    "@carbon/feature-flags — FeatureFlags context provider, useFeatureFlag hook"
+  ]
+}

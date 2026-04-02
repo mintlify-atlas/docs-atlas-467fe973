@@ -1,0 +1,201 @@
+---
+title: "@carbon/styles"
+description: Sass styles for all Carbon Design System components — the single Sass entry point for Carbon's design language.
+---
+
+`@carbon/styles` is the canonical Sass stylesheet package for the Carbon Design
+System. It includes component styles, design tokens, resets, grid, typography,
+and utilities. `@carbon/react` and `@carbon/web-components` both depend on this
+package for their styles.
+
+**Current version:** `1.103.0`
+
+## Installation
+
+<CodeGroup>
+
+```bash npm
+npm install @carbon/styles
+```
+
+```bash yarn
+yarn add @carbon/styles
+```
+
+```bash pnpm
+pnpm add @carbon/styles
+```
+
+</CodeGroup>
+
+<Note>
+  `@carbon/styles` requires Dart Sass (`sass` ^1.33.0) as a peer dependency.
+  The legacy `node-sass` package is not supported.
+</Note>
+
+## Full import
+
+The simplest approach is to import everything at once:
+
+```scss
+@use '@carbon/styles';
+```
+
+This emits styles for every Carbon component, the grid, typography, and all
+design tokens. It is the recommended starting point.
+
+## Selective imports
+
+For production builds where bundle size matters, import only the components you
+use:
+
+```scss
+// Base reset (recommended as a starting point)
+@use '@carbon/styles/scss/reset';
+
+// Individual components
+@use '@carbon/styles/scss/components/button';
+@use '@carbon/styles/scss/components/modal';
+@use '@carbon/styles/scss/components/data-table';
+@use '@carbon/styles/scss/components/dropdown';
+@use '@carbon/styles/scss/components/text-input';
+```
+
+## Available Sass entry points
+
+The `scss/` directory exposes the following top-level entry points:
+
+| Entry point | Description |
+| ----------- | ----------- |
+| `scss/reset` | CSS reset and base element styles |
+| `scss/grid` | Flex and CSS grid utilities |
+| `scss/theme` | Design token variables (current theme) |
+| `scss/themes` | Bundled theme maps (white, g10, g90, g100) |
+| `scss/colors` | IBM Design Language color palette |
+| `scss/type` | Typography scale and utilities |
+| `scss/layout` | Spacing and layout helpers |
+| `scss/motion` | Motion/animation tokens |
+| `scss/spacing` | Spacing scale variables |
+| `scss/layer` | Layer-aware token helpers |
+| `scss/zone` | Zone-level theming helpers |
+| `scss/breakpoint` | Breakpoint mixins |
+| `scss/config` | Global prefix and feature-flag config |
+| `scss/feature-flags` | Feature flag definitions |
+| `scss/utilities` | Helper utilities (visually-hidden, etc.) |
+| `scss/fonts/` | IBM Plex font-face declarations |
+| `scss/components/<name>` | Per-component styles |
+| `scss/compat/` | v10 compatibility entry points |
+
+### Available component entry points
+
+Every UI component has its own stylesheet under `scss/components/`:
+
+```
+accordion        ai-label         aspect-ratio    badge-indicator
+breadcrumb       button           chat-button     checkbox
+code-snippet     combo-box        combo-button    contained-list
+content-switcher copy-button      data-table      date-picker
+dialog           dropdown         file-uploader   fluid-combo-box
+fluid-date-picker fluid-dropdown  fluid-number-input fluid-search
+fluid-select     fluid-text-area  fluid-text-input fluid-time-picker
+form             icon-indicator   inline-loading  link
+list             list-box         loading         menu
+menu-button      modal            multiselect     notification
+number-input     overflow-menu    page-header     pagination
+pagination-nav   popover          progress-bar    progress-indicator
+radio-button     search           select          shape-indicator
+skeleton-styles  slider           slug            stack
+structured-list  tabs             tag             text-area
+text-input       tile             time-picker     toggle
+toggletip        tooltip          treeview        ui-shell
+```
+
+## Theming
+
+### Switching the built-in theme
+
+```scss
+@use '@carbon/styles/scss/themes';
+@use '@carbon/styles/scss/theme' with (
+  $theme: themes.$g100
+);
+
+// Import after theme configuration
+@use '@carbon/styles/scss/components/button';
+```
+
+Available built-in themes: `themes.$white`, `themes.$g10`, `themes.$g90`,
+`themes.$g100`.
+
+### Custom theme
+
+```scss
+@use '@carbon/styles/scss/theme' with (
+  $theme: (
+    background: #e2e2e2,
+    text-primary: #1a1a1a,
+  )
+);
+```
+
+### Extending a built-in theme
+
+```scss
+@use '@carbon/styles/scss/themes';
+@use '@carbon/styles/scss/theme' with (
+  $fallback: themes.$g100,
+  $theme: (
+    custom-brand-token: #0f62fe,
+  )
+);
+```
+
+## Accessing design tokens
+
+Reference any token as a Sass variable through the `theme` module:
+
+```scss
+@use '@carbon/styles/scss/theme';
+
+.my-card {
+  background: theme.$background;
+  color: theme.$text-primary;
+  border: 1px solid theme.$border-subtle-01;
+}
+```
+
+## Changing the class prefix
+
+By default Carbon generates `cds--` prefixed class names. Override via the
+`$prefix` config variable:
+
+```scss
+@use '@carbon/styles/scss/config' with (
+  $prefix: 'my-app'
+);
+
+@use '@carbon/styles';
+```
+
+This changes `.cds--button` to `.my-app--button` throughout.
+
+## CSS reset
+
+The reset entry point sets sensible defaults on `html`, `body`, and common
+elements:
+
+```scss
+@use '@carbon/styles/scss/reset';
+```
+
+## v10 compatibility
+
+The `compat/` directory provides entry points that emit v10-era class names
+alongside v11 names, for gradual migration:
+
+```scss
+@use '@carbon/styles/scss/compat/themes';
+@use '@carbon/styles/scss/compat/theme' with (
+  $theme: themes.$white
+);
+```

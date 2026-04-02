@@ -1,0 +1,190 @@
+---
+title: "Accessibility"
+description: Carbon's accessibility standards and implementation guidance
+---
+
+Carbon is built to meet **WCAG 2.1 Level AA** compliance across all components. IBM's internal accessibility standard—the IBM Equal Access standard—is applied on top of WCAG to provide additional coverage for enterprise applications.
+
+## Standards and compliance
+
+- **WCAG 2.1 AA** — The baseline standard. Carbon components are tested against all AA criteria.
+- **IBM Equal Access** — IBM's ruleset, which extends WCAG with additional enterprise-specific rules, is applied via the [`achecker.js`](https://github.com/carbon-design-system/carbon/blob/main/achecker.js) configuration at the root of the repository.
+
+Automated accessibility tests (AVT) run in CI for every component using the `Custom_Ruleset` policy defined in `achecker.js`.
+
+## Keyboard navigation
+
+Carbon components implement standard keyboard interaction patterns from the [ARIA Authoring Practices Guide (APG)](https://www.w3.org/WAI/ARIA/apg/):
+
+- **Tab / Shift+Tab** — Move focus between interactive elements.
+- **Arrow keys** — Navigate within composite widgets (menus, radio groups, tabs, data tables).
+- **Enter / Space** — Activate the focused element.
+- **Escape** — Dismiss dialogs, menus, and popovers.
+
+Each component's storybook story includes a keyboard interaction section. When implementing custom components that compose Carbon primitives, follow the same patterns to maintain predictable keyboard behavior.
+
+## Focus management
+
+### Focus trapping in dialogs
+
+`Modal`, `ComposedModal`, and other overlay components trap focus within the dialog when it is open. The default implementation uses sentinel DOM nodes to detect when focus leaves the boundary.
+
+The `enable-focus-wrap-without-sentinels` feature flag replaces sentinel nodes with a lighter implementation that does not inject extra DOM elements:
+
+```tsx
+import { FeatureFlags, Modal } from '@carbon/react';
+
+function App() {
+  return (
+    <FeatureFlags enableFocusWrapWithoutSentinels>
+      <Modal open>
+        <p>Focus is trapped inside this modal.</p>
+      </Modal>
+    </FeatureFlags>
+  );
+}
+```
+
+### Focus on open
+
+Overlay components (`Modal`, `Tooltip`, `Popover`) move focus to the first focusable element—or to the dialog container itself when no focusable child is present—when they open. Focus is restored to the trigger element on close.
+
+## ARIA attributes and roles
+
+Carbon components apply correct ARIA roles and attributes automatically:
+
+- `role="dialog"` and `aria-modal="true"` on modal overlays.
+- `role="alert"` / `role="status"` on notification banners.
+- `aria-expanded`, `aria-controls`, `aria-haspopup` on disclosure triggers (accordion headers, overflow menus, combos).
+- `aria-live` regions on dynamic content updates (inline notifications, loading states).
+
+Do not duplicate these attributes in your application code. If you need to pass additional ARIA attributes, use the spread-props pattern supported by all Carbon components:
+
+```tsx
+<Button aria-describedby="help-text" renderIcon={Add}>
+  Add item
+</Button>
+```
+
+## Icon-only buttons
+
+When a button contains only an icon and no visible text, provide the `iconDescription` prop. Carbon uses it as an accessible label via `<Tooltip>` for sighted mouse users and as an `aria-label`-equivalent for screen readers:
+
+```tsx
+import { Button } from '@carbon/react';
+import { Add } from '@carbon/icons-react';
+
+function AddButton() {
+  return (
+    <Button
+      renderIcon={Add}
+      iconDescription="Add item"
+      hasIconOnly
+    />
+  );
+}
+```
+
+<Warning>
+  Omitting `iconDescription` on an icon-only button will trigger a console warning in development:
+
+  ```
+  Button: renderIcon property specified without also providing an iconDescription property.
+  This may impact accessibility for screen reader users.
+  ```
+</Warning>
+
+### Standalone icon titles
+
+When rendering an icon outside a button, pass the `title` prop to `@carbon/icons-react` icon components to provide an accessible name:
+
+```tsx
+import { InformationFilled } from '@carbon/icons-react';
+
+<InformationFilled title="Additional information" />
+```
+
+Omit `title` (or set it to an empty string) when the icon is purely decorative and accompanied by visible text.
+
+## Form labeling
+
+Carbon form components require labeling props to ensure screen readers can announce the purpose of each field:
+
+| Prop | Component | Purpose |
+|---|---|---|
+| `labelText` | `TextInput`, `Select`, `DatePickerInput`, `NumberInput`, etc. | Visible label associated with the input via `<label>`. Required. |
+| `helperText` | `TextInput`, `TextArea`, `Select`, etc. | Secondary description; linked to the input via `aria-describedby`. |
+| `invalidText` | `TextInput`, `TextArea`, `Select`, etc. | Error message shown and announced when `invalid` is `true`. |
+
+```tsx
+import { TextInput } from '@carbon/react';
+
+function EmailField() {
+  return (
+    <TextInput
+      id="email"
+      labelText="Email address"
+      helperText="We will never share your email."
+      invalidText="Please enter a valid email address."
+      invalid={false}
+    />
+  );
+}
+```
+
+The `labelText` prop is required on all form inputs. Passing an empty string suppresses the visible label but still requires a companion `aria-label` or `aria-labelledby` attribute to maintain accessibility.
+
+## Color contrast
+
+Carbon themes are designed to meet WCAG 2.1 AA contrast requirements:
+
+- Normal text: minimum 4.5:1 contrast ratio.
+- Large text (18pt / 14pt bold): minimum 3:1 contrast ratio.
+- UI components and graphical objects: minimum 3:1 against adjacent colors.
+
+Dark themes (`g90`, `g100`) meet these ratios on dark backgrounds; light themes (`white`, `g10`) meet them on light backgrounds. Mixing arbitrary foreground tokens from one theme with background tokens from another can break contrast—always use tokens from the same theme together.
+
+## Screen reader support
+
+Carbon is tested with the following assistive technology combinations:
+
+- **NVDA + Chrome** (Windows)
+- **JAWS + Chrome** (Windows)
+- **VoiceOver + Safari** (macOS and iOS)
+- **TalkBack + Chrome** (Android)
+
+## Testing accessibility
+
+### Automated testing
+
+Carbon uses the [IBM Equal Access Checker](https://www.npmjs.com/package/accessibility-checker) for automated accessibility validation tests (AVT). The configuration is at [`achecker.js`](https://github.com/carbon-design-system/carbon/blob/main/achecker.js) in the repository root.
+
+To run accessibility tests in your own project:
+
+```bash
+npm install --save-dev accessibility-checker
+```
+
+### axe-core
+
+[axe-core](https://github.com/dequelabs/axe-core) integrates directly with testing libraries to catch accessibility issues in component tests:
+
+```bash
+npm install --save-dev @axe-core/react
+```
+
+```tsx
+import React from 'react';
+import ReactDOM from 'react-dom';
+import axe from '@axe-core/react';
+
+if (process.env.NODE_ENV !== 'production') {
+  axe(React, ReactDOM, 1000);
+}
+```
+
+Violations are printed to the browser console during development.
+
+<Tip>
+  The IBM Equal Access Checker browser extension provides in-page reporting for manual accessibility audits without any code changes.
+</Tip>

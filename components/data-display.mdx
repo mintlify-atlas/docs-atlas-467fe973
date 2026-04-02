@@ -1,0 +1,398 @@
+---
+title: "Data display"
+description: DataTable, StructuredList, Accordion, Tag, and data presentation components from @carbon/react.
+---
+
+Carbon data display components surface structured information in tables, lists, and content areas with full keyboard support, sorting, filtering, and selection.
+
+## DataTable
+
+`DataTable` is a headless render-prop component. It manages state (sorting, filtering, row selection) and passes table-building primitives down to your render function.
+
+### Basic table
+
+```tsx
+import {
+  DataTable,
+  Table,
+  TableHead,
+  TableRow,
+  TableHeader,
+  TableBody,
+  TableCell,
+  TableContainer,
+} from '@carbon/react';
+
+const headers = [
+  { key: 'name', header: 'Name' },
+  { key: 'status', header: 'Status' },
+  { key: 'location', header: 'Location' },
+];
+
+const rows = [
+  { id: '1', name: 'Load balancer 1', status: 'Active', location: 'Dallas' },
+  { id: '2', name: 'Load balancer 2', status: 'Inactive', location: 'Frankfurt' },
+];
+
+<DataTable rows={rows} headers={headers}>
+  {({ rows, headers, getTableProps, getHeaderProps, getRowProps }) => (
+    <TableContainer title="Load balancers">
+      <Table {...getTableProps()}>
+        <TableHead>
+          <TableRow>
+            {headers.map((header) => (
+              <TableHeader key={header.key} {...getHeaderProps({ header })}>
+                {header.header}
+              </TableHeader>
+            ))}
+          </TableRow>
+        </TableHead>
+        <TableBody>
+          {rows.map((row) => (
+            <TableRow key={row.id} {...getRowProps({ row })}>
+              {row.cells.map((cell) => (
+                <TableCell key={cell.id}>{cell.value}</TableCell>
+              ))}
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </TableContainer>
+  )}
+</DataTable>
+```
+
+### Sorting
+
+Pass `isSortable` on `DataTable` and use `getHeaderProps` with `isSortHeader` / `sortRow`:
+
+```tsx
+<DataTable rows={rows} headers={headers} isSortable>
+  {({ rows, headers, getTableProps, getHeaderProps, getRowProps, sortBy }) => (
+    <TableContainer title="Sortable table">
+      <Table {...getTableProps()} isSortable>
+        <TableHead>
+          <TableRow>
+            {headers.map((header) => (
+              <TableHeader
+                key={header.key}
+                {...getHeaderProps({ header, isSortHeader: true })}
+              >
+                {header.header}
+              </TableHeader>
+            ))}
+          </TableRow>
+        </TableHead>
+        <TableBody>
+          {rows.map((row) => (
+            <TableRow key={row.id} {...getRowProps({ row })}>
+              {row.cells.map((cell) => (
+                <TableCell key={cell.id}>{cell.value}</TableCell>
+              ))}
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </TableContainer>
+  )}
+</DataTable>
+```
+
+### Filtering with toolbar
+
+```tsx
+import {
+  DataTable,
+  Table, TableHead, TableRow, TableHeader, TableBody, TableCell,
+  TableContainer, TableToolbar, TableToolbarContent, TableToolbarSearch,
+} from '@carbon/react';
+
+<DataTable rows={rows} headers={headers}>
+  {({ rows, headers, getTableProps, getHeaderProps, getRowProps,
+      onInputChange, getToolbarProps }) => (
+    <TableContainer title="Filterable table">
+      <TableToolbar {...getToolbarProps()}>
+        <TableToolbarContent>
+          <TableToolbarSearch onChange={onInputChange} />
+        </TableToolbarContent>
+      </TableToolbar>
+      <Table {...getTableProps()}>
+        <TableHead>
+          <TableRow>
+            {headers.map((header) => (
+              <TableHeader key={header.key} {...getHeaderProps({ header })}>
+                {header.header}
+              </TableHeader>
+            ))}
+          </TableRow>
+        </TableHead>
+        <TableBody>
+          {rows.map((row) => (
+            <TableRow key={row.id} {...getRowProps({ row })}>
+              {row.cells.map((cell) => (
+                <TableCell key={cell.id}>{cell.value}</TableCell>
+              ))}
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </TableContainer>
+  )}
+</DataTable>
+```
+
+### Row selection
+
+```tsx
+import {
+  DataTable,
+  Table, TableHead, TableRow, TableHeader, TableBody, TableCell,
+  TableContainer, TableSelectAll, TableSelectRow,
+  TableToolbar, TableToolbarContent, TableBatchActions, TableBatchAction,
+} from '@carbon/react';
+import { TrashCan } from '@carbon/icons-react';
+
+<DataTable rows={rows} headers={headers}>
+  {({
+    rows, headers, getTableProps, getHeaderProps, getRowProps,
+    getSelectionProps, getBatchActionProps, selectedRows,
+  }) => (
+    <TableContainer title="Selectable table">
+      <TableToolbar>
+        <TableBatchActions {...getBatchActionProps()}>
+          <TableBatchAction
+            renderIcon={TrashCan}
+            iconDescription="Delete selected"
+            onClick={() => console.log(selectedRows)}
+          >
+            Delete
+          </TableBatchAction>
+        </TableBatchActions>
+        <TableToolbarContent />
+      </TableToolbar>
+      <Table {...getTableProps()}>
+        <TableHead>
+          <TableRow>
+            <TableSelectAll {...getSelectionProps()} />
+            {headers.map((header) => (
+              <TableHeader key={header.key} {...getHeaderProps({ header })}>
+                {header.header}
+              </TableHeader>
+            ))}
+          </TableRow>
+        </TableHead>
+        <TableBody>
+          {rows.map((row) => (
+            <TableRow key={row.id} {...getRowProps({ row })}>
+              <TableSelectRow {...getSelectionProps({ row })} />
+              {row.cells.map((cell) => (
+                <TableCell key={cell.id}>{cell.value}</TableCell>
+              ))}
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </TableContainer>
+  )}
+</DataTable>
+```
+
+### DataTable props
+
+<ParamField path="rows" type="DataTableRow[]" required>
+  Array of row objects. Each must have a unique `id` string and keys matching the header `key` values.
+</ParamField>
+
+<ParamField path="headers" type="DataTableHeader[]" required>
+  Array of `{ key: string; header: ReactNode }` objects defining columns.
+</ParamField>
+
+<ParamField path="isSortable" type="boolean" default="false">
+  Enables client-side sorting. Pass `isSortHeader: true` in `getHeaderProps` to mark sortable columns.
+</ParamField>
+
+<ParamField path="filterRows" type="(config) => DataTableRow[]">
+  Custom filter function. Defaults to a string-match implementation.
+</ParamField>
+
+<ParamField path="size" type='"xs" | "sm" | "md" | "lg" | "xl"'>
+  Row height density.
+</ParamField>
+
+---
+
+## StructuredList
+
+Use `StructuredList` for read-only key-value or two-column data, with an optional selectable variant.
+
+```tsx
+import {
+  StructuredListWrapper,
+  StructuredListHead,
+  StructuredListRow,
+  StructuredListCell,
+  StructuredListBody,
+} from '@carbon/react';
+
+<StructuredListWrapper>
+  <StructuredListHead>
+    <StructuredListRow head>
+      <StructuredListCell head>Column 1</StructuredListCell>
+      <StructuredListCell head>Column 2</StructuredListCell>
+    </StructuredListRow>
+  </StructuredListHead>
+  <StructuredListBody>
+    <StructuredListRow>
+      <StructuredListCell>Row 1 A</StructuredListCell>
+      <StructuredListCell>Row 1 B</StructuredListCell>
+    </StructuredListRow>
+    <StructuredListRow>
+      <StructuredListCell>Row 2 A</StructuredListCell>
+      <StructuredListCell>Row 2 B</StructuredListCell>
+    </StructuredListRow>
+  </StructuredListBody>
+</StructuredListWrapper>
+```
+
+---
+
+## Accordion
+
+```tsx
+import { Accordion, AccordionItem } from '@carbon/react';
+
+<Accordion>
+  <AccordionItem title="Section 1">
+    Content for section 1.
+  </AccordionItem>
+  <AccordionItem title="Section 2" open>
+    Content for section 2, initially open.
+  </AccordionItem>
+  <AccordionItem title="Section 3" disabled>
+    This section is disabled.
+  </AccordionItem>
+</Accordion>
+```
+
+### AccordionItem props
+
+<ParamField path="title" type="ReactNode" required>
+  Label shown in the accordion header.
+</ParamField>
+
+<ParamField path="open" type="boolean" default="false">
+  Whether the panel starts open.
+</ParamField>
+
+<ParamField path="disabled" type="boolean" default="false">
+  Disables interaction for this item.
+</ParamField>
+
+<ParamField path="onHeadingClick" type="({ isOpen, event }) => void">
+  Called when the heading is clicked.
+</ParamField>
+
+---
+
+## Tag
+
+`Tag` displays metadata labels or categorical badges.
+
+```tsx
+import { Tag } from '@carbon/react';
+
+<Tag type="blue">Compute</Tag>
+<Tag type="green">Active</Tag>
+<Tag type="red">Error</Tag>
+<Tag type="cyan">Network</Tag>
+<Tag type="teal">Storage</Tag>
+<Tag type="purple">Beta</Tag>
+<Tag type="magenta">New</Tag>
+<Tag type="gray">Archived</Tag>
+<Tag type="warm-gray">Deprecated</Tag>
+<Tag type="cool-gray">Draft</Tag>
+<Tag type="high-contrast">Production</Tag>
+<Tag type="outline">Outline</Tag>
+
+// Sizes
+<Tag type="blue" size="sm">Small</Tag>
+<Tag type="blue" size="md">Medium</Tag>
+
+// Filterable (with close button)
+<Tag type="blue" filter onClose={() => console.log('removed')}>
+  Removable
+</Tag>
+
+// Clickable
+<Tag type="blue" onClick={() => console.log('clicked')}>
+  Clickable
+</Tag>
+```
+
+### Tag props
+
+<ParamField path="type" type='"red" | "magenta" | "purple" | "blue" | "cyan" | "teal" | "green" | "gray" | "warm-gray" | "cool-gray" | "high-contrast" | "outline"'>
+  Color variant of the tag.
+</ParamField>
+
+<ParamField path="size" type='"sm" | "md"' default='"md"'>
+  Size of the tag.
+</ParamField>
+
+<ParamField path="filter" type="boolean" default="false">
+  Shows a close button to allow removal.
+</ParamField>
+
+<ParamField path="onClose" type="() => void">
+  Called when the filter close button is clicked.
+</ParamField>
+
+<ParamField path="disabled" type="boolean" default="false">
+  Disables interactions.
+</ParamField>
+
+---
+
+## ContainedList
+
+A vertically stacked list with a visible header, useful for menus or grouped items.
+
+```tsx
+import { ContainedList, ContainedListItem } from '@carbon/react';
+import { Edit } from '@carbon/icons-react';
+
+<ContainedList label="Team members" kind="on-page">
+  <ContainedListItem>Alice</ContainedListItem>
+  <ContainedListItem>Bob</ContainedListItem>
+  <ContainedListItem
+    action={<IconButton label="Edit" kind="ghost" size="sm"><Edit /></IconButton>}
+  >
+    Carol
+  </ContainedListItem>
+</ContainedList>
+```
+
+---
+
+## OrderedList / UnorderedList
+
+```tsx
+import { OrderedList, UnorderedList, ListItem } from '@carbon/react';
+
+<UnorderedList>
+  <ListItem>First item</ListItem>
+  <ListItem>Second item</ListItem>
+  <ListItem>
+    Third item
+    <UnorderedList nested>
+      <ListItem>Nested item</ListItem>
+    </UnorderedList>
+  </ListItem>
+</UnorderedList>
+
+<OrderedList>
+  <ListItem>Step one</ListItem>
+  <ListItem>Step two</ListItem>
+  <ListItem>Step three</ListItem>
+</OrderedList>
+```

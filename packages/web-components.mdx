@@ -1,0 +1,255 @@
+---
+title: "@carbon/web-components"
+description: Framework-agnostic Web Components implementation of the Carbon Design System, built with Lit.
+---
+
+`@carbon/web-components` is a Web Components implementation of Carbon built on
+[Lit](https://lit.dev/). It provides the same component set as `@carbon/react`
+but works in any framework — or no framework at all.
+
+**Current version:** `2.51.0`
+
+## Installation
+
+<CodeGroup>
+
+```bash npm
+npm install @carbon/web-components
+```
+
+```bash yarn
+yarn add @carbon/web-components
+```
+
+```bash pnpm
+pnpm add @carbon/web-components
+```
+
+</CodeGroup>
+
+## Basic usage
+
+Import the component module (side-effecting — registers the custom element),
+then use it as a standard HTML tag:
+
+```html
+<script type="module">
+  import '@carbon/web-components/es/components/button/button.js';
+</script>
+
+<cds-button>Click me</cds-button>
+```
+
+## Custom element prefix
+
+All Carbon web components use the `cds-` prefix. For example:
+
+| React component | Web component tag |
+| --------------- | ----------------- |
+| `<Button>` | `<cds-button>` |
+| `<Dropdown>` | `<cds-dropdown>` |
+| `<Modal>` | `<cds-modal>` |
+| `<DataTable>` | `<cds-table>` |
+| `<Tabs>` | `<cds-tabs>` |
+
+## Importing individual components
+
+Import only what you use to keep bundle size small. Each component lives in its own module file:
+
+```js
+import '@carbon/web-components/es/components/dropdown/dropdown.js';
+import '@carbon/web-components/es/components/dropdown/dropdown-item.js';
+```
+
+Then use in HTML:
+
+```html
+<cds-dropdown trigger-content="Select an item">
+  <cds-dropdown-item value="all">Option 1</cds-dropdown-item>
+  <cds-dropdown-item value="cloudFoundry">Option 2</cds-dropdown-item>
+  <cds-dropdown-item value="staging">Option 3</cds-dropdown-item>
+  <cds-dropdown-item value="dea">Option 4</cds-dropdown-item>
+  <cds-dropdown-item value="router">Option 5</cds-dropdown-item>
+</cds-dropdown>
+```
+
+## CDN usage
+
+Pre-built CDN bundles are available per component (starting at v1.16.0). No
+build step required:
+
+```html
+<!doctype html>
+<html>
+  <head>
+    <script
+      type="module"
+      src="https://1.www.s81c.com/common/carbon/web-components/version/v2.24.0/dropdown.min.js"
+    ></script>
+    <style>
+      /* Hide custom elements until defined to avoid flash of unstyled content */
+      cds-dropdown:not(:defined),
+      cds-dropdown-item:not(:defined) {
+        visibility: hidden;
+      }
+    </style>
+  </head>
+  <body>
+    <cds-dropdown trigger-content="Select an item">
+      <cds-dropdown-item value="all">Option 1</cds-dropdown-item>
+      <cds-dropdown-item value="staging">Option 2</cds-dropdown-item>
+    </cds-dropdown>
+  </body>
+</html>
+```
+
+## Framework integration
+
+<Tabs>
+  <Tab title="Vanilla HTML">
+    ```html
+    <script type="module">
+      import '@carbon/web-components/es/components/button/button.js';
+      import '@carbon/web-components/es/components/modal/modal.js';
+    </script>
+
+    <cds-button id="open-btn">Open modal</cds-button>
+
+    <cds-modal id="my-modal">
+      <cds-modal-header>
+        <cds-modal-heading>Hello</cds-modal-heading>
+      </cds-modal-header>
+      <cds-modal-body>Modal content</cds-modal-body>
+    </cds-modal>
+
+    <script>
+      document.getElementById('open-btn').addEventListener('click', () => {
+        document.getElementById('my-modal').open = true;
+      });
+    </script>
+    ```
+  </Tab>
+  <Tab title="React">
+    Web components work in React. Declare the custom elements as JSX intrinsic
+    elements or use a wrapper. Properties map to attributes; use `ref` for imperative access:
+
+    ```tsx
+    import '@carbon/web-components/es/components/button/button.js';
+
+    export function MyPage() {
+      return (
+        // @ts-expect-error — custom element not in JSX types by default
+        <cds-button kind="primary">Submit</cds-button>
+      );
+    }
+    ```
+
+    <Tip>
+      For production React use, prefer `@carbon/react` which provides fully
+      typed JSX components.
+    </Tip>
+  </Tab>
+  <Tab title="Vue">
+    Configure Vue to recognise the `cds-` prefix as custom elements to suppress warnings:
+
+    ```js
+    // vite.config.js
+    import { defineConfig } from 'vite';
+    import vue from '@vitejs/plugin-vue';
+
+    export default defineConfig({
+      plugins: [
+        vue({
+          template: {
+            compilerOptions: {
+              isCustomElement: (tag) => tag.startsWith('cds-'),
+            },
+          },
+        }),
+      ],
+    });
+    ```
+
+    ```vue
+    <script setup>
+    import '@carbon/web-components/es/components/button/button.js';
+    </script>
+
+    <template>
+      <cds-button kind="primary">Save</cds-button>
+    </template>
+    ```
+  </Tab>
+  <Tab title="Angular">
+    Add `CUSTOM_ELEMENTS_SCHEMA` to your module and import the component in the
+    component file or `main.ts`:
+
+    ```ts
+    // app.module.ts
+    import { NgModule, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+
+    @NgModule({
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
+    })
+    export class AppModule {}
+    ```
+
+    ```ts
+    // app.component.ts
+    import '@carbon/web-components/es/components/button/button.js';
+    ```
+
+    ```html
+    <!-- app.component.html -->
+    <cds-button kind="primary">Save</cds-button>
+    ```
+  </Tab>
+</Tabs>
+
+## Event handling
+
+Carbon web components emit standard DOM `CustomEvent`s. Listen with
+`addEventListener` or framework-specific event binding:
+
+```js
+import '@carbon/web-components/es/components/dropdown/dropdown.js';
+import '@carbon/web-components/es/components/dropdown/dropdown-item.js';
+
+const dropdown = document.querySelector('cds-dropdown');
+
+dropdown.addEventListener('cds-dropdown-selected', (event) => {
+  console.log('Selected value:', event.detail.item.value);
+});
+```
+
+```html
+<cds-dropdown trigger-content="Select">
+  <cds-dropdown-item value="option-a">Option A</cds-dropdown-item>
+  <cds-dropdown-item value="option-b">Option B</cds-dropdown-item>
+</cds-dropdown>
+```
+
+## Key component exports
+
+All components are exported from the package root as named CDS-prefixed classes for programmatic use:
+
+```js
+import {
+  CDSButton,
+  CDSModal,
+  CDSDropdown,
+  CDSDropdownItem,
+  CDSTable,
+  CDSTableRow,
+  CDSTabs,
+  CDSTab,
+} from '@carbon/web-components/es';
+```
+
+Available components mirror the React package: accordion, breadcrumb, button,
+checkbox, code snippet, combo box, content switcher, data table, date picker,
+dropdown, file uploader, form, inline loading, link, loading, menu, modal,
+multi-select, notification, number input, overflow menu, pagination, password
+input, popover, progress bar, progress indicator, radio button, search, select,
+slider, structured list, tabs, tag, text area, text input, tile, time picker,
+toggle, tooltip, tree view, and UI shell.

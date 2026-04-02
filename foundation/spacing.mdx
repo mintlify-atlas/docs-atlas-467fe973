@@ -1,0 +1,163 @@
+---
+title: "Spacing"
+description: Carbon's spacing scale — 13 fixed steps plus fluid and container tokens from @carbon/layout.
+---
+
+Carbon's spacing system is built on a base unit of **8px** (the "mini-unit"). All spacing tokens are multiples of this unit, expressed in `rem` values relative to a 16px base font size. The scale is available through `@carbon/layout`.
+
+## Spacing scale
+
+| Token | Mini-units | rem | px |
+|-------|-----------|-----|----|
+| `spacing-01` | 0.25 | 0.125rem | 2px |
+| `spacing-02` | 0.5 | 0.25rem | 4px |
+| `spacing-03` | 1 | 0.5rem | 8px |
+| `spacing-04` | 1.5 | 0.75rem | 12px |
+| `spacing-05` | 2 | 1rem | 16px |
+| `spacing-06` | 3 | 1.5rem | 24px |
+| `spacing-07` | 4 | 2rem | 32px |
+| `spacing-08` | 5 | 2.5rem | 40px |
+| `spacing-09` | 6 | 3rem | 48px |
+| `spacing-10` | 8 | 4rem | 64px |
+| `spacing-11` | 10 | 5rem | 80px |
+| `spacing-12` | 12 | 6rem | 96px |
+| `spacing-13` | 20 | 10rem | 160px |
+
+## Fluid spacing
+
+Fluid spacing tokens scale with the viewport width and are useful for responsive layouts:
+
+| Token | Value |
+|-------|-------|
+| `fluid-spacing-01` | 0 |
+| `fluid-spacing-02` | 2vw |
+| `fluid-spacing-03` | 5vw |
+| `fluid-spacing-04` | 10vw |
+
+## Container tokens
+
+Container tokens define standard component heights:
+
+| Token | rem | px |
+|-------|-----|----|
+| `container-01` | 1.5rem | 24px |
+| `container-02` | 2rem | 32px |
+| `container-03` | 2.5rem | 40px |
+| `container-04` | 3rem | 48px |
+| `container-05` | 4rem | 64px |
+
+### Size tokens
+
+Named size constants for common component sizes:
+
+| Token | Value |
+|-------|-------|
+| `size-x-small` | 1.5rem (24px) |
+| `size-small` | 2rem (32px) |
+| `size-medium` | 2.5rem (40px) |
+| `size-large` | 3rem (48px) |
+| `size-x-large` | 4rem (64px) |
+| `size-2x-large` | 5rem (80px) |
+
+## Sass usage
+
+```bash
+npm install @carbon/layout
+```
+
+Spacing variables use kebab-case with a `$` prefix in Sass:
+
+```scss
+@use '@carbon/layout' as *;
+
+.my-component {
+  padding: $spacing-05;            // 1rem (16px)
+  margin-bottom: $spacing-07;      // 2rem (32px)
+  gap: $spacing-03;                // 0.5rem (8px)
+}
+
+.hero-section {
+  padding-block: $spacing-10;      // 4rem (64px)
+  padding-inline: $spacing-07;     // 2rem (32px)
+}
+```
+
+You can also `@forward` from `@carbon/styles`:
+
+```scss
+@use '@carbon/styles/scss/spacing' as *;
+
+.card {
+  padding: $spacing-05;
+  border-radius: $spacing-02;
+}
+```
+
+### Fluid spacing in Sass
+
+```scss
+@use '@carbon/layout' as *;
+
+.hero {
+  padding-block: $fluid-spacing-03; // 5vw
+}
+```
+
+## JavaScript usage
+
+```js
+import {
+  spacing01,
+  spacing03,
+  spacing05,
+  spacing07,
+  spacing09,
+  spacing13,
+  container01,
+  container05,
+  sizeSmall,
+  sizeLarge,
+  miniUnit,
+  miniUnits,
+} from '@carbon/layout';
+
+console.log(spacing05);    // '1rem'
+console.log(spacing07);    // '2rem'
+console.log(spacing13);    // '10rem'
+
+console.log(container03);  // '2.5rem'
+console.log(sizeSmall);    // '2rem'
+console.log(sizeLarge);    // '3rem'
+
+// Mini-unit helpers
+console.log(miniUnit);     // 8
+console.log(miniUnits(3)); // '1.5rem'  (3 × 8px → 24px → 1.5rem)
+```
+
+Import the full `spacing` array if you need to iterate:
+
+```js
+import { spacing } from '@carbon/layout';
+
+// ['0.125rem', '0.25rem', '0.5rem', '0.75rem', '1rem', ...]
+console.log(spacing);
+```
+
+## Mini-unit system
+
+Every spacing value is derived from the mini-unit formula:
+
+```js
+import { miniUnits, rem } from '@carbon/layout';
+
+// miniUnits(n) = rem(8 * n)
+miniUnits(0.25) // '0.125rem'  → spacing-01
+miniUnits(1)    // '0.5rem'    → spacing-03
+miniUnits(2)    // '1rem'      → spacing-05
+miniUnits(4)    // '2rem'      → spacing-07
+miniUnits(20)   // '10rem'     → spacing-13
+```
+
+<Tip>
+  Prefer spacing tokens over arbitrary pixel values. Using tokens keeps layouts consistent across the system and makes future theme or density adjustments easier.
+</Tip>

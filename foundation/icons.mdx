@@ -1,0 +1,192 @@
+---
+title: "Icons"
+description: Using Carbon's 2000+ icons in React and web projects via @carbon/icons-react and @carbon/icons.
+---
+
+Carbon provides a library of over 2,000 icons drawn from the IBM Design Language. Icons are available as React components through `@carbon/icons-react`, as raw SVG data through `@carbon/icons`, and as community packages for Angular, Vue, and Svelte.
+
+## Packages
+
+<CardGroup cols={2}>
+  <Card title="@carbon/icons-react" icon="react">
+    React SVG components. Recommended for React applications.
+  </Card>
+  <Card title="@carbon/icons" icon="file-code">
+    Raw SVG icon descriptors for Vanilla JS and other frameworks.
+  </Card>
+</CardGroup>
+
+## React usage
+
+### Installation
+
+```bash
+npm install @carbon/icons-react
+```
+
+### Basic import and usage
+
+Icons are named exports. Import by icon name:
+
+```tsx
+import { Add, Close, Search, ChevronDown } from '@carbon/icons-react';
+
+function Toolbar() {
+  return (
+    <div>
+      <button>
+        <Add /> Add item
+      </button>
+      <button>
+        <Close /> Dismiss
+      </button>
+    </div>
+  );
+}
+```
+
+### Size variants
+
+Each icon supports `16`, `20`, `24`, and `32` pixel sizes via the `size` prop. The default is `16`.
+
+```tsx
+import { Add, Warning, Information } from '@carbon/icons-react';
+
+function IconSizes() {
+  return (
+    <div>
+      <Add size={16} />   {/* default */}
+      <Add size={20} />
+      <Add size={24} />
+      <Add size={32} />
+
+      <Warning size={24} />
+      <Information size={32} />
+    </div>
+  );
+}
+```
+
+### Accessibility
+
+By default all icons are treated as decorative — `aria-hidden="true"` is set automatically. To make an icon accessible to screen readers, pass `aria-label` or `aria-labelledby`:
+
+```tsx
+import { Search } from '@carbon/icons-react';
+
+function SearchButton() {
+  return (
+    <button>
+      <Search aria-label="Search" />
+    </button>
+  );
+}
+```
+
+To make the SVG itself focusable (e.g. when the icon is the only interactive element), add `tabIndex`:
+
+```tsx
+import { Add } from '@carbon/icons-react';
+
+function FocusableIcon() {
+  return <Add aria-label="Add item" tabIndex={0} />;
+}
+```
+
+### Styling icons
+
+Icons inherit the `fill` CSS property, so you can color them with a CSS class:
+
+<CodeGroup>
+
+```tsx React
+import { WarningFilled } from '@carbon/icons-react';
+import './my-styles.scss';
+
+function WarningIcon() {
+  return <WarningFilled aria-label="Warning" className="icon--warning" />;
+}
+```
+
+```scss SCSS
+.icon--warning {
+  fill: #f1c21b; // yellow30
+}
+```
+
+</CodeGroup>
+
+### Two-tone icons
+
+Some icons (e.g. `WarningFilled`) support two distinct fill colors. Target the inner path using the `[data-icon-path="inner-path"]` attribute:
+
+```scss
+svg.my-custom-class {
+  fill: #f1c21b; // outer fill — yellow
+
+  [data-icon-path='inner-path'] {
+    fill: #000000; // inner fill — black
+    opacity: 1;    // required to make the inner path visible
+  }
+}
+```
+
+```tsx
+import { WarningFilled } from '@carbon/icons-react';
+
+function TwoToneWarning() {
+  return <WarningFilled aria-label="Warning" className="my-custom-class" />;
+}
+```
+
+## Vanilla JavaScript usage
+
+For non-React environments, use `@carbon/icons` together with `@carbon/icon-helpers`:
+
+### Installation
+
+```bash
+npm install @carbon/icons @carbon/icon-helpers
+```
+
+### Rendering an icon to the DOM
+
+```js
+import { getAttributes, toSVG } from '@carbon/icon-helpers';
+import AddIcon from '@carbon/icons/es/add/16';
+
+const addIconNode = toSVG({
+  ...AddIcon,
+  attrs: getAttributes(AddIcon.attrs),
+});
+
+document.body.appendChild(addIconNode);
+```
+
+Icons are available in three module formats:
+
+| Directory | Format |
+|-----------|--------|
+| `es/` | ES2015 modules |
+| `lib/` | CommonJS |
+| `umd/` | UMD |
+
+```js
+// ES module
+import AddIcon from '@carbon/icons/es/add/16';
+
+// CommonJS
+const AddIcon = require('@carbon/icons/lib/add/16');
+```
+
+## Finding icons
+
+Browse the full icon library to find icon names and paths:
+
+- [Carbon Icon Library](https://carbondesignsystem.com/elements/icons/library)
+
+Common icon names include: `Add`, `AddAlt`, `ArrowRight`, `ChevronDown`, `ChevronRight`, `Close`, `Copy`, `Download`, `Edit`, `Filter`, `Information`, `Launch`, `Menu`, `Notification`, `OverflowMenuVertical`, `Search`, `Settings`, `TrashCan`, `Upload`, `User`, `Warning`, `WarningFilled`.
+
+<Note>
+  Icon component names in `@carbon/icons-react` use PascalCase. The underlying file paths in `@carbon/icons` use kebab-case (e.g. `overflow-menu--vertical`). Use the icon library to look up the exact import path for any icon.
+</Note>

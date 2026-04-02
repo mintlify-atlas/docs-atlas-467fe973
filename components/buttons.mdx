@@ -1,0 +1,249 @@
+---
+title: "Buttons"
+description: Button, IconButton, MenuButton, and related action components from @carbon/react.
+---
+
+Carbon's button components cover every action pattern — from primary calls-to-action to icon-only toolbar actions. All variants support keyboard interaction, focus management, and screen-reader text.
+
+## Button
+
+The `Button` component is polymorphic: it renders a `<button>` by default but becomes an `<a>` when `href` is provided, or any element when `as` is set.
+
+### Variants
+
+```tsx
+import { Button } from '@carbon/react';
+import { Add } from '@carbon/icons-react';
+
+// Primary — default
+<Button kind="primary">Create resource</Button>
+
+// Secondary
+<Button kind="secondary">Cancel</Button>
+
+// Tertiary
+<Button kind="tertiary">Learn more</Button>
+
+// Danger
+<Button kind="danger">Delete</Button>
+
+// Danger ghost
+<Button kind="danger--ghost">Remove</Button>
+
+// Ghost
+<Button kind="ghost">View details</Button>
+
+// With icon
+<Button kind="primary" renderIcon={Add} iconDescription="Add item">
+  Add item
+</Button>
+
+// Icon-only (renders as IconButton internally)
+<Button
+  hasIconOnly
+  kind="ghost"
+  renderIcon={Add}
+  iconDescription="Add item"
+  tooltipPosition="bottom"
+/>
+
+// As link
+<Button href="https://example.com" kind="primary">
+  Open docs
+</Button>
+```
+
+### Sizes
+
+```tsx
+<Button size="sm">Small</Button>
+<Button size="md">Medium (default)</Button>
+<Button size="lg">Large</Button>
+<Button size="xl">Extra large</Button>
+<Button size="2xl">2XL</Button>
+```
+
+### Props
+
+<ParamField path="kind" type='"primary" | "secondary" | "tertiary" | "danger" | "danger--primary" | "danger--ghost" | "danger--tertiary" | "ghost"' default='"primary"'>
+  Visual variant of the button. When `hasIconOnly` is true, only `"primary"`, `"secondary"`, `"ghost"`, and `"tertiary"` are valid.
+</ParamField>
+
+<ParamField path="size" type='"xs" | "sm" | "md" | "lg" | "xl" | "2xl"'>
+  Controls button height. Defaults to `"md"` (40px).
+</ParamField>
+
+<ParamField path="disabled" type="boolean" default="false">
+  Prevents interaction and applies disabled styling.
+</ParamField>
+
+<ParamField path="renderIcon" type="React.ElementType">
+  A Carbon icon component to render inside the button. Requires `iconDescription` when no visible label is present.
+</ParamField>
+
+<ParamField path="iconDescription" type="string">
+  Screen-reader description for the rendered icon. Required when `renderIcon` is set and the button has no text content.
+</ParamField>
+
+<ParamField path="hasIconOnly" type="boolean" default="false">
+  Renders the button as an icon-only button backed by `IconButton`. The icon is shown with a tooltip using `iconDescription`.
+</ParamField>
+
+<ParamField path="onClick" type="(event: React.MouseEvent) => void">
+  Click handler for the button element.
+</ParamField>
+
+<ParamField path="href" type="string">
+  When provided the button renders as an `<a>` element.
+</ParamField>
+
+<ParamField path="as" type="React.ElementType">
+  Override the root element. All props are forwarded to the provided element or component.
+</ParamField>
+
+<ParamField path="isExpressive" type="boolean" default="false">
+  Increases padding on `lg` size buttons only, for expressive layout contexts.
+</ParamField>
+
+<ParamField path="tooltipPosition" type='"top" | "right" | "bottom" | "left"' default='"top"'>
+  Direction of the tooltip shown on icon-only buttons.
+</ParamField>
+
+<ParamField path="tooltipAlignment" type='"start" | "center" | "end"' default='"center"'>
+  Alignment of the tooltip relative to the button trigger.
+</ParamField>
+
+<ParamField path="dangerDescription" type="string">
+  Screen-reader text prepended to danger button variants for assistive technology context.
+</ParamField>
+
+---
+
+## IconButton
+
+`IconButton` renders a button with a tooltip label. Use it directly in toolbars or action bars.
+
+```tsx
+import { IconButton } from '@carbon/react';
+import { Settings } from '@carbon/icons-react';
+
+<IconButton
+  kind="ghost"
+  size="md"
+  label="Open settings"
+  align="bottom"
+>
+  <Settings />
+</IconButton>
+```
+
+### IconButton props
+
+<ParamField path="label" type="string" required>
+  Tooltip text and accessible label for the button.
+</ParamField>
+
+<ParamField path="kind" type='"primary" | "secondary" | "ghost" | "tertiary"' default='"primary"'>
+  Button visual variant.
+</ParamField>
+
+<ParamField path="align" type="PopoverAlignment">
+  Tooltip placement. One of `"top"`, `"bottom"`, `"left"`, `"right"`, `"top-start"`, `"top-end"`, `"bottom-start"`, `"bottom-end"`, etc.
+</ParamField>
+
+<ParamField path="disabled" type="boolean" default="false">
+  Disables the button.
+</ParamField>
+
+<ParamField path="size" type='"sm" | "md" | "lg"'>
+  Controls button size.
+</ParamField>
+
+---
+
+## ButtonSet
+
+Groups multiple buttons with correct spacing and responsive stacking.
+
+```tsx
+import { Button, ButtonSet } from '@carbon/react';
+
+<ButtonSet>
+  <Button kind="secondary">Cancel</Button>
+  <Button kind="primary">Save</Button>
+</ButtonSet>
+```
+
+<Note>
+  `ButtonSet` enforces a maximum of two buttons in most contexts. For three-button scenarios, use the `stacked` prop.
+</Note>
+
+---
+
+## MenuButton
+
+`MenuButton` opens a dropdown menu of actions from a single trigger button.
+
+```tsx
+import { MenuButton, MenuItem } from '@carbon/react';
+
+<MenuButton label="Actions">
+  <MenuItem label="Edit" />
+  <MenuItem label="Duplicate" />
+  <MenuItem label="Delete" kind="danger" />
+</MenuButton>
+```
+
+### MenuButton props
+
+<ParamField path="label" type="string" required>
+  Text shown in the trigger button.
+</ParamField>
+
+<ParamField path="kind" type='"primary" | "secondary" | "tertiary" | "ghost"' default='"primary"'>
+  Visual variant of the trigger button.
+</ParamField>
+
+<ParamField path="size" type='"sm" | "md" | "lg"' default='"md"'>
+  Size of the trigger button.
+</ParamField>
+
+<ParamField path="disabled" type="boolean" default="false">
+  Disables the trigger and all menu items.
+</ParamField>
+
+<ParamField path="menuAlignment" type='"top" | "bottom" | "top-start" | "top-end" | "bottom-start" | "bottom-end"' default='"bottom-start"'>
+  Controls where the dropdown menu opens relative to the trigger.
+</ParamField>
+
+---
+
+## Full example
+
+```tsx
+import { Button, ButtonSet, IconButton } from '@carbon/react';
+import { TrashCan, Edit, Add } from '@carbon/icons-react';
+
+function ActionBar() {
+  return (
+    <ButtonSet>
+      <Button kind="secondary" renderIcon={Edit} iconDescription="Edit">
+        Edit
+      </Button>
+      <Button kind="danger" renderIcon={TrashCan} iconDescription="Delete">
+        Delete
+      </Button>
+    </ButtonSet>
+  );
+}
+
+function Toolbar() {
+  return (
+    <div>
+      <IconButton kind="ghost" label="Add item" align="bottom">
+        <Add />
+      </IconButton>
+    </div>
+  );
+}
+```

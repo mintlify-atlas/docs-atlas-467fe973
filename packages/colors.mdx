@@ -1,0 +1,159 @@
+---
+title: "@carbon/colors"
+description: The full IBM Design Language color palette — swatches, grades, and hover variants for JavaScript and Sass.
+---
+
+`@carbon/colors` provides every color in the IBM Design Language palette. It is
+a low-level package; most applications consume colors indirectly through
+`@carbon/themes` or `@carbon/styles`. Use this package directly when you need
+raw palette values.
+
+**Current version:** `11.49.0`
+
+## Installation
+
+<CodeGroup>
+
+```bash npm
+npm install @carbon/colors
+```
+
+```bash yarn
+yarn add @carbon/colors
+```
+
+```bash pnpm
+pnpm add @carbon/colors
+```
+
+</CodeGroup>
+
+## Color families
+
+Each color family provides ten grades (10–100) plus a `0` grade for white and a
+`100` grade for black. Hover variants are also exported for each grade.
+
+| Family | Grades |
+| ------ | ------ |
+| `yellow` | 10 – 100 |
+| `orange` | 10 – 100 |
+| `red` | 10 – 100 |
+| `magenta` | 10 – 100 |
+| `purple` | 10 – 100 |
+| `blue` | 10 – 100 |
+| `cyan` | 10 – 100 |
+| `teal` | 10 – 100 |
+| `green` | 10 – 100 |
+| `coolGray` | 10 – 100 |
+| `gray` | 10 – 100 |
+| `warmGray` | 10 – 100 |
+| `black` | constant |
+| `white` | constant |
+
+## JavaScript usage
+
+```js
+import { blue, blue50, warmGray, warmGray100, black, white } from '@carbon/colors';
+
+// Access via object key (grade as number)
+blue[50];    // '#0f62fe'
+
+// Access via named variable (grade in name)
+blue50;      // '#0f62fe'
+warmGray100; // '#171414'
+black;       // '#000000'
+white;       // '#ffffff'
+```
+
+### CommonJS
+
+```js
+const { black, blue, warmGray } = require('@carbon/colors');
+
+console.log(blue[60]); // '#0043ce'
+```
+
+### Selected hex values
+
+```js
+import {
+  blue10,  // '#edf4ff'
+  blue30,  // '#a6c8ff'
+  blue50,  // '#4589ff'
+  blue60,  // '#0f62fe'
+  blue70,  // '#0043ce'
+
+  red50,   // '#fa4d56'
+  red60,   // '#da1e28'
+
+  green40, // '#42be65'
+  green50, // '#24a148'
+  green60, // '#198038'
+
+  yellow30, // '#f1c21b'
+
+  gray10,  // '#f4f4f4'
+  gray20,  // '#e0e0e0'
+  gray50,  // '#8d8d8d'
+  gray80,  // '#393939'
+  gray100, // '#161616'
+} from '@carbon/colors';
+```
+
+## Sass usage
+
+```scss
+@use '@carbon/colors';
+
+.status-error {
+  color: colors.$red-60;
+}
+
+.cta-button {
+  background-color: colors.$blue-60;
+}
+
+.surface-subtle {
+  background-color: colors.$gray-10;
+}
+```
+
+Sass variables follow the naming convention `$<family>-<grade>`, for example:
+
+```scss
+colors.$blue-50;      // #4589ff
+colors.$cool-gray-10; // #f2f4f8
+colors.$black-100;    // #000000
+colors.$white-0;      // #ffffff
+```
+
+### Programmatic access with the `$colors` map
+
+All swatches are bundled into a single `$colors` map for programmatic use:
+
+```scss
+@use '@carbon/colors';
+@use 'sass:map';
+
+$blue-value: map.get(map.get(colors.$colors, 'blue'), 50);
+// $blue-value -> #4589ff
+```
+
+## Hover variants
+
+Each grade has a corresponding hover variant:
+
+```js
+import { blue60Hover, gray10Hover } from '@carbon/colors';
+
+blue60Hover; // '#0050e6'
+gray10Hover; // '#e8e8e8'
+```
+
+In Sass:
+
+```scss
+.my-button:hover {
+  background-color: colors.$blue-60-hover;
+}
+```

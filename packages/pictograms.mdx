@@ -1,0 +1,169 @@
+---
+title: "@carbon/pictograms-react"
+description: IBM pictogram components for React — large-format illustrative SVGs from the IBM Design Language.
+---
+
+Carbon provides pictograms through two packages:
+
+- **`@carbon/pictograms-react`** — React components (recommended for React apps). Version `11.98.0`
+- **`@carbon/pictograms`** — Raw SVG data for vanilla JavaScript and other frameworks. Version `12.72.0`
+
+Pictograms are large-format illustrative icons (typically 64px) used to
+represent concepts, services, and ideas at a higher level of abstraction than
+the standard icon set.
+
+## Installation
+
+<Tabs>
+  <Tab title="React">
+    <CodeGroup>
+
+    ```bash npm
+    npm install @carbon/pictograms-react
+    ```
+
+    ```bash yarn
+    yarn add @carbon/pictograms-react
+    ```
+
+    ```bash pnpm
+    pnpm add @carbon/pictograms-react
+    ```
+
+    </CodeGroup>
+
+    Peer dependency: `react >= 16`
+  </Tab>
+  <Tab title="Vanilla JS / other frameworks">
+    <CodeGroup>
+
+    ```bash npm
+    npm install @carbon/pictograms
+    ```
+
+    ```bash yarn
+    yarn add @carbon/pictograms
+    ```
+
+    ```bash pnpm
+    pnpm add @carbon/pictograms
+    ```
+
+    </CodeGroup>
+  </Tab>
+</Tabs>
+
+## Basic React usage
+
+Import a pictogram by its PascalCase name:
+
+```tsx
+import { Airplane } from '@carbon/pictograms-react';
+
+function FeatureCard() {
+  return (
+    <div>
+      <Airplane />
+      <h3>Air transport</h3>
+    </div>
+  );
+}
+```
+
+## CommonJS import
+
+```js
+const { Airplane } = require('@carbon/pictograms-react');
+```
+
+## Accessibility
+
+By default, pictograms render with `aria-hidden="true"` — they are treated as
+decorative. To make a pictogram meaningful to assistive technology, supply an
+`aria-label` or `aria-labelledby`:
+
+```tsx
+import { Airplane } from '@carbon/pictograms-react';
+
+// Decorative (default)
+<Airplane />
+
+// Meaningful — announces "Commercial aviation" to screen readers
+<Airplane aria-label="Commercial aviation" />
+
+// Focusable and announced
+<Airplane aria-label="Commercial aviation" tabIndex={0} />
+```
+
+When `aria-label` or `aria-labelledby` is present, `role="img"` is set
+automatically on the `<svg>` element.
+
+## Styling
+
+Pictograms use `fill` for colouring. Override via a CSS class (preferred) or
+inline style:
+
+```css
+svg.brand-pictogram {
+  fill: #0f62fe;
+}
+```
+
+```tsx
+import { Airplane } from '@carbon/pictograms-react';
+
+function BrandedPictogram() {
+  return (
+    <Airplane
+      className="brand-pictogram"
+      aria-label="Airplane"
+    />
+  );
+}
+```
+
+## Usage in an interactive context
+
+```tsx
+import { Airplane } from '@carbon/pictograms-react';
+
+function ServiceCard() {
+  return (
+    <button type="button" className="service-card">
+      <Airplane aria-label="Air freight service" className="brand-pictogram" />
+      <span>Air freight</span>
+    </button>
+  );
+}
+```
+
+## Finding pictogram names
+
+Browse all available pictograms at the
+[Carbon pictogram library](https://www.carbondesignsystem.com/guidelines/pictograms/library/).
+Component names in `@carbon/pictograms-react` are the PascalCase form of the
+pictogram's path — for example `airport/terminal` becomes `AirportTerminal`.
+
+## Vanilla JavaScript usage (`@carbon/pictograms`)
+
+For non-React environments the raw SVG data objects are available from
+`@carbon/pictograms`. Use them with `@carbon/icon-helpers` to render SVG nodes:
+
+```js
+import { getAttributes, toSVG } from '@carbon/icon-helpers';
+import AirplaneIcon from '@carbon/pictograms/es/airplane';
+
+const svgNode = toSVG({
+  ...AirplaneIcon,
+  attrs: getAttributes(AirplaneIcon.attrs),
+});
+
+document.getElementById('pictogram-container').appendChild(svgNode);
+```
+
+Module formats:
+
+| Path prefix | Format |
+| ----------- | ------ |
+| `@carbon/pictograms/es/` | ES modules |
+| `@carbon/pictograms/lib/` | CommonJS |

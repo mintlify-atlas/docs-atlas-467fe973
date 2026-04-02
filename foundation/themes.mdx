@@ -1,0 +1,186 @@
+---
+title: "Themes"
+description: Carbon's four built-in themes and how to apply them using the Theme component, Sass, or CSS custom properties.
+---
+
+Carbon ships four built-in themes. Each theme is a complete mapping of semantic **design tokens** — names like `background`, `text-primary`, and `interactive` — to concrete color values drawn from the IBM palette. Swapping a theme changes every token at once without touching component code.
+
+## The four themes
+
+<CardGroup cols={2}>
+  <Card title="White" icon="sun">
+    Light theme. `background = #ffffff`. The default for most product UIs.
+  </Card>
+  <Card title="Gray 10 (g10)" icon="circle-half-stroke">
+    Light theme. `background = gray10`. Useful when you need a slightly warmer canvas than White.
+  </Card>
+  <Card title="Gray 90 (g90)" icon="moon">
+    Dark theme. `background = gray90`. The lighter of the two dark themes.
+  </Card>
+  <Card title="Gray 100 (g100)" icon="circle">
+    Dark theme. `background = gray100`. The darkest available theme.
+  </Card>
+</CardGroup>
+
+## Token categories
+
+Every theme exports tokens grouped into the following categories:
+
+| Category | Example tokens |
+|----------|---------------|
+| **Background** | `background`, `backgroundInverse`, `backgroundBrand` |
+| **Layer** | `layer01`, `layer02`, `layer03`, `layerHover01` |
+| **Field** | `field01`, `field02`, `fieldHover01` |
+| **Border** | `borderSubtle00`, `borderStrong01`, `borderInteractive` |
+| **Text** | `textPrimary`, `textSecondary`, `textPlaceholder`, `textError` |
+| **Link** | `linkPrimary`, `linkPrimaryHover`, `linkVisited` |
+| **Icon** | `iconPrimary`, `iconSecondary`, `iconInteractive` |
+| **Support** | `supportError`, `supportSuccess`, `supportWarning`, `supportInfo` |
+| **Focus** | `focus`, `focusInset`, `focusInverse` |
+| **Misc** | `interactive`, `highlight`, `overlay`, `toggleOff`, `shadow` |
+
+## White theme token examples
+
+```js
+// From @carbon/themes/src/white.js
+export const background          = white;       // '#ffffff'
+export const backgroundInverse   = gray80;
+export const backgroundBrand     = blue60;      // '#0f62fe'
+
+export const layer01             = gray10;
+export const layer02             = white;
+
+export const textPrimary         = gray100;     // '#161616'
+export const textSecondary       = gray70;
+export const textError           = red60;       // '#da1e28'
+
+export const interactive         = blue60;      // '#0f62fe'
+export const focus               = blue60;
+
+export const supportError        = red60;
+export const supportSuccess      = green50;     // '#24a148'
+export const supportWarning      = yellow30;    // '#f1c21b'
+export const supportInfo         = blue70;      // '#0043ce'
+```
+
+## G90 / G100 dark theme differences
+
+In the dark themes, the background tokens map to dark gray values:
+
+```js
+// g90: background = gray90, layer01 = gray80
+// g100: background = gray100, layer01 = gray90
+export const colorScheme = 'dark'; // set on both g90 and g100
+```
+
+## Applying a theme
+
+### React — `<Theme>` component
+
+The recommended approach in React is to wrap sections of your UI with the `<Theme>` component from `@carbon/react`:
+
+```tsx
+import { Theme } from '@carbon/react';
+
+function App() {
+  return (
+    <Theme theme="g100">
+      <header>Dark header</header>
+    </Theme>
+  );
+}
+```
+
+Nest `<Theme>` components to mix themes in a single page:
+
+```tsx
+import { Theme } from '@carbon/react';
+
+function Page() {
+  return (
+    <Theme theme="white">
+      <main>
+        <section>Main content in White theme</section>
+        <aside>
+          <Theme theme="g10">
+            Sidebar in Gray 10 theme
+          </Theme>
+        </aside>
+      </main>
+    </Theme>
+  );
+}
+```
+
+### Sass
+
+Use `@use` to pull in theme tokens and apply them via Sass:
+
+```scss
+@use '@carbon/themes';
+
+// Access any token as a Sass variable
+.my-header {
+  background-color: themes.$background-brand; // blue60
+  color: themes.$text-inverse;                // white
+}
+```
+
+To apply a specific theme's tokens as a block, use the theme mixin:
+
+```scss
+@use '@carbon/themes' as *;
+@use '@carbon/themes/scss/themes' as carbonThemes;
+
+// Apply g100 tokens to a scoped selector
+[data-carbon-theme='g100'] {
+  @include theme(carbonThemes.$g100);
+}
+```
+
+### CSS custom properties
+
+Each token is also available as a CSS custom property prefixed with `--cds-`:
+
+```css
+.my-panel {
+  background-color: var(--cds-background);
+  color: var(--cds-text-primary);
+  border-color: var(--cds-border-subtle-01);
+}
+```
+
+## Layer tokens and the Layer component
+
+Layers represent nested surface levels within a theme. The `Layer` component automatically increments the layer context so that components inside it receive the correct layer token values:
+
+```tsx
+import { Layer } from '@carbon/react';
+
+function NestedCard() {
+  return (
+    <Layer>
+      {/* Components here use layer02 tokens automatically */}
+      <Layer>
+        {/* Components here use layer03 tokens */}
+      </Layer>
+    </Layer>
+  );
+}
+```
+
+The underlying Sass tokens follow the numbered convention: `layer01`, `layer02`, `layer03`, with corresponding hover, active, and selected variants per level.
+
+## Installing the themes package
+
+```bash
+npm install @carbon/themes
+```
+
+```js
+import { white, g10, g90, g100, themes } from '@carbon/themes';
+
+// All tokens for a specific theme
+console.log(g100.background); // '#161616'
+console.log(white.interactive); // '#0f62fe'
+```

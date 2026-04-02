@@ -1,0 +1,157 @@
+---
+title: "Feature flags"
+description: Opt in to upcoming Carbon v12 changes with feature flags
+---
+
+Carbon ships feature flags that let you incrementally opt in to new behavior and styling before it becomes the default. When a flag is introduced it is `false` (off) by default to preserve backward compatibility. Flags that are ready for v12 are prefixed with `enable-v12-` and will be on by default in the next major release.
+
+## Flag naming convention
+
+| Prefix | Meaning |
+|---|---|
+| `enable-*` | Experimental—stable but may change based on feedback. Test and report issues. |
+| `enable-v12-*` | Committed to v12—API is frozen. Enabling all of these before upgrading means no breaking changes on that surface when v12 ships. |
+
+## Current feature flags
+
+| Flag | Description | Availability | Codemod |
+|---|---|---|---|
+| `enable-dialog-element` | Enable components to use the native `<dialog>` element | React, Sass | — |
+| `enable-enhanced-file-uploader` | Richer callback data and expanded trigger events for `FileUploader` `onChange`/`onDelete` | React | — |
+| `enable-focus-wrap-without-sentinels` | New focus-wrap behavior that removes sentinel nodes | React | — |
+| `enable-presence` | Components remain unmounted when closed and mount when opened | React, Sass | — |
+| `enable-tile-contrast` | Improved tile contrast styles | Sass | — |
+| `enable-treeview-controllable` | New controllable API for `TreeView` | React | — |
+| `enable-v12-dynamic-floating-styles` | Dynamic floating styles for `Popover`, `Tooltip`, etc. | React | — |
+| `enable-v12-overflowmenu` | v12 `OverflowMenu` using `Menu` subcomponents | React | [`enable-v12-overflowmenu`](https://github.com/carbon-design-system/carbon/tree/main/packages/upgrade#enable-v12-overflowmenu) |
+| `enable-v12-structured-list-visible-icons` | Icon components in `StructuredList` always visible | Sass | [`enable-v12-structured-list-visible-icons`](https://github.com/carbon-design-system/carbon/tree/main/packages/upgrade#enable-v12-structured-list-visible-icons) |
+| `enable-v12-tile-default-icons` | Default icons for `Tile` components | React | [`enable-v12-tile-default-icons`](https://github.com/carbon-design-system/carbon/tree/main/packages/upgrade#enable-v12-tile-default-icons) |
+| `enable-v12-tile-radio-icons` | Updated radio icon in tile components | React, Sass | [`enable-v12-tile-radio-icons`](https://github.com/carbon-design-system/carbon/tree/main/packages/upgrade#enable-v12-tile-radio-icons) |
+| `enable-v12-toggle-reduced-label-spacing` | Reduced spacing between toggle control and its label | Sass | — |
+
+**Deprecated flags** — use the replacements above:
+
+| Flag | Replacement |
+|---|---|
+| `enable-experimental-tile-contrast` | `enable-tile-contrast` |
+| `enable-experimental-focus-wrap-without-sentinels` | `enable-focus-wrap-without-sentinels` |
+
+## Enabling flags in React
+
+Wrap the part of your component tree where you want the flag active with `<FeatureFlags>`. You can scope flags to a single route, a whole app, or any subtree.
+
+```tsx
+import { FeatureFlags } from '@carbon/react';
+
+// Enable for a subtree
+function MyPage() {
+  return (
+    <FeatureFlags enableV12TileDefaultIcons>
+      <Tile />
+    </FeatureFlags>
+  );
+}
+```
+
+Enable multiple flags at once:
+
+```tsx
+<FeatureFlags enableV12TileDefaultIcons enableV12Overflowmenu>
+  <App />
+</FeatureFlags>
+```
+
+Enable for the entire application at the entry point:
+
+```tsx
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import { FeatureFlags } from '@carbon/react';
+import App from './App';
+
+const root = createRoot(document.getElementById('root'));
+root.render(
+  <StrictMode>
+    <FeatureFlags enableV12TileDefaultIcons enableV12Overflowmenu>
+      <App />
+    </FeatureFlags>
+  </StrictMode>
+);
+```
+
+<Note>
+  The `flags` object prop is deprecated. Use individual boolean props instead. Run the provided codemod to migrate:
+
+  ```bash
+  npx @carbon/upgrade migrate featureflag-deprecate-flags-prop --write
+  ```
+</Note>
+
+### `useFeatureFlag` and `useFeatureFlags`
+
+Check whether a specific flag is enabled inside a component:
+
+```tsx
+import { useFeatureFlag, useFeatureFlags } from '@carbon/react';
+
+function MyComponent() {
+  // Check a single flag
+  const isEnabled = useFeatureFlag('enable-v12-tile-default-icons');
+
+  // Access the full flag scope
+  const flags = useFeatureFlags();
+  const alsoEnabled = flags.enabled('enable-v12-overflowmenu');
+
+  return <div>{isEnabled ? 'New tiles' : 'Default tiles'}</div>;
+}
+```
+
+## Enabling flags in Sass
+
+### Via the package entrypoint `with` block
+
+Configure flags at the top of your root stylesheet. This must be the first `@use` of the package:
+
+```scss
+@use '@carbon/react' with (
+  $feature-flags: (
+    'enable-tile-contrast': true,
+    'enable-v12-tile-radio-icons': true,
+  )
+);
+```
+
+### Via the `enable()` mixin
+
+If you need to enable flags after the initial `@use`, use the `feature-flags.enable()` mixin:
+
+```scss
+@use '@carbon/react/scss/feature-flags';
+@use '@carbon/react';
+
+@include feature-flags.enable('enable-tile-contrast');
+```
+
+## Codemods for flags
+
+Some flags have codemods that automate the code changes required when adopting the new API. Run them with a clean working directory so you can review the diff afterward:
+
+```bash
+npx @carbon/upgrade migrate <codemod-name> --write
+```
+
+Example—migrate to the v12 `OverflowMenu`:
+
+```bash
+npx @carbon/upgrade migrate enable-v12-overflowmenu --write
+```
+
+Flags without a codemod either guard behavior changes that don't require code edits, or are Sass-only (no codemods for `.scss` files are provided at this time).
+
+## Preparing for v12
+
+All breaking changes for v12 are being shipped as `enable-v12-*` flags within v11. Enabling every `enable-v12-*` flag before upgrading means those surfaces require no additional changes when v12 is released.
+
+<Tip>
+  Check the [migration guide](/guides/migration) for the full list of v12 changes and the recommended upgrade path.
+</Tip>

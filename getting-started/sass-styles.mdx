@@ -1,0 +1,281 @@
+---
+title: "Sass styles"
+description: "Get started with @carbon/styles — the Sass style package for the Carbon Design System."
+---
+
+`@carbon/styles` is a standalone Sass package that provides every style used in the Carbon Design System. It includes entrypoints for themes, tokens, CSS helpers, grid, typography, motion, and per-component stylesheets.
+
+<Note>
+  If you are using `@carbon/react`, you do **not** need to install
+  `@carbon/styles` separately. `@carbon/react` re-exports everything from
+  `@carbon/styles`. For example,
+  `@carbon/react/scss/components/button` and
+  `@carbon/styles/scss/components/button` are the same file.
+</Note>
+
+## Prerequisites
+
+- Node.js with npm, Yarn, or pnpm
+- [Dart Sass](https://www.npmjs.com/package/sass) `^1.33.0`
+- A bundler configured to process `.scss` files
+
+<Steps>
+
+<Step title="Install @carbon/styles">
+
+<CodeGroup>
+
+```bash npm
+npm install @carbon/styles
+```
+
+```bash yarn
+yarn add @carbon/styles
+```
+
+```bash pnpm
+pnpm add @carbon/styles
+```
+
+</CodeGroup>
+
+Also install Dart Sass if it is not already a dependency:
+
+```bash npm
+npm install --save-dev sass
+```
+
+`@carbon/styles` requires `sass ^1.33.0` as a peer dependency.
+
+</Step>
+
+<Step title="Configure Sass includePaths">
+
+Sass must be able to resolve packages from `node_modules`. Add `node_modules` to the `includePaths` option in your bundler.
+
+<CodeGroup>
+
+```js vite.config.js
+export default {
+  css: {
+    preprocessorOptions: {
+      scss: {
+        includePaths: ['node_modules'],
+      },
+    },
+  },
+};
+```
+
+```js webpack.config.js
+{
+  loader: 'sass-loader',
+  options: {
+    sassOptions: {
+      includePaths: ['node_modules'],
+    },
+  },
+}
+```
+
+```json .sassrc (Parcel)
+{
+  "includePaths": ["node_modules"]
+}
+```
+
+</CodeGroup>
+
+</Step>
+
+<Step title="Import styles">
+
+**Full import** — brings in all Carbon component styles, the CSS reset, grid, fonts, and design tokens:
+
+```scss styles/index.scss
+@use '@carbon/styles';
+```
+
+**Selective imports** — import only what you need to reduce output size:
+
+```scss styles/index.scss
+/* Reset and base utilities */
+@use '@carbon/styles/scss/reset';
+@use '@carbon/styles/scss/grid';
+
+/* Individual component styles */
+@use '@carbon/styles/scss/components/button';
+@use '@carbon/styles/scss/components/text-input';
+@use '@carbon/styles/scss/components/modal';
+@use '@carbon/styles/scss/components/dropdown';
+```
+
+</Step>
+
+</Steps>
+
+## Available entrypoints
+
+The following public entrypoints are maintained and follow semantic versioning.
+
+| Entrypoint                             | Description                                                   |
+| -------------------------------------- | ------------------------------------------------------------- |
+| `@carbon/styles`                       | All styles — components, tokens, grid, fonts, and reset.      |
+| `@carbon/styles/scss/reset`            | CSS reset.                                                    |
+| `@carbon/styles/scss/grid`             | CSS Grid layout system.                                       |
+| `@carbon/styles/scss/grid/flexbox`     | Flexbox grid variant.                                         |
+| `@carbon/styles/scss/breakpoint`       | Breakpoint helper functions and mixins.                       |
+| `@carbon/styles/scss/colors`           | All IBM Design Language color swatches.                       |
+| `@carbon/styles/scss/theme`            | Current theme's design tokens as Sass variables.              |
+| `@carbon/styles/scss/themes`           | Built-in theme variables (`$white`, `$g10`, `$g90`, `$g100`). |
+| `@carbon/styles/scss/type`             | Type scale tokens and `type-style` mixin.                     |
+| `@carbon/styles/scss/motion`           | Motion duration tokens and easing functions.                  |
+| `@carbon/styles/scss/spacing`          | Spacing scale variables.                                      |
+| `@carbon/styles/scss/font-face`        | IBM Plex font-face declarations.                              |
+| `@carbon/styles/scss/config`           | Global configuration options.                                 |
+| `@carbon/styles/scss/feature-flags`    | Feature flag configuration.                                   |
+| `@carbon/styles/scss/components/`      | Per-component stylesheets (see below).                        |
+| `@carbon/styles/scss/utilities/`       | CSS utility helpers (see the [Sass docs](https://github.com/carbon-design-system/carbon/blob/main/packages/styles/docs/sass.md#utilities)). |
+
+## Theming
+
+### Switching the built-in theme
+
+Carbon ships four themes: `white` (default), `g10`, `g90`, and `g100`. Switch themes using the `$theme` configuration option:
+
+```scss
+@use '@carbon/styles/scss/themes';
+@use '@carbon/styles/scss/theme' with (
+  $theme: themes.$g100
+);
+
+@use '@carbon/styles';
+```
+
+### Custom theme
+
+Override individual tokens to create a custom theme:
+
+```scss
+@use '@carbon/styles/scss/theme' with (
+  $theme: (
+    background: #e2e2e2,
+    text-primary: #ffffff,
+  )
+);
+
+@use '@carbon/styles';
+```
+
+### Extending a built-in theme
+
+Add custom tokens on top of an existing theme:
+
+```scss
+@use '@carbon/styles/scss/themes';
+@use '@carbon/styles/scss/theme' with (
+  $fallback: themes.$g100,
+  $theme: (
+    custom-token-01: #000000,
+  )
+);
+
+@use '@carbon/styles';
+```
+
+## Using design tokens
+
+Reference the current theme's tokens as Sass variables via `@carbon/styles/scss/theme`:
+
+```scss
+@use '@carbon/styles/scss/theme';
+
+body {
+  background: theme.$background;
+  color: theme.$text-primary;
+}
+```
+
+Token values resolve to CSS custom properties (for example, `theme.$background` compiles to `var(--cds-background)`). Use `theme.get()` to get the resolved value at compile time.
+
+## Component-level token overrides
+
+Some components expose their own Sass tokens. Override them before importing the component:
+
+```scss
+@use '@carbon/styles/scss/themes';
+@use '@carbon/styles/scss/components/button/tokens' with (
+  $button-primary: #3f51b5
+);
+
+@use '@carbon/styles/scss/reset';
+@use '@carbon/styles/scss/components/button';
+```
+
+Components with token entrypoints: `button`, `notification`, `tag`.
+
+## Disabling IBM Plex font loading
+
+By default, `@carbon/styles` emits `@font-face` declarations for IBM Plex. To opt out:
+
+```scss
+@use '@carbon/styles/scss/config' with (
+  $css--font-face: false
+);
+
+@use '@carbon/styles';
+```
+
+## Using the grid
+
+The Carbon grid is included in the full `@carbon/styles` import. To bring it in standalone:
+
+```scss
+@use '@carbon/styles/scss/grid';
+```
+
+Example four-column layout:
+
+```html
+<div class="cds--css-grid">
+  <div class="cds--col-span-4">Column 1</div>
+  <div class="cds--col-span-4">Column 2</div>
+  <div class="cds--col-span-4">Column 3</div>
+  <div class="cds--col-span-4">Column 4</div>
+</div>
+```
+
+## Selective component imports
+
+Import only the component styles you need. All paths follow the pattern `@carbon/styles/scss/components/<name>`.
+
+```scss
+@use '@carbon/styles/scss/reset';
+@use '@carbon/styles/scss/components/accordion';
+@use '@carbon/styles/scss/components/button';
+@use '@carbon/styles/scss/components/checkbox';
+@use '@carbon/styles/scss/components/data-table';
+@use '@carbon/styles/scss/components/dropdown';
+@use '@carbon/styles/scss/components/modal';
+@use '@carbon/styles/scss/components/notification';
+@use '@carbon/styles/scss/components/text-input';
+```
+
+For the complete list of available component entrypoints, see the [Sass documentation](https://github.com/carbon-design-system/carbon/blob/main/packages/styles/docs/sass.md#components).
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="React" icon="react" href="/getting-started/react">
+    Use Carbon styles through the @carbon/react component library.
+  </Card>
+  <Card title="Web Components" icon="code" href="/getting-started/web-components">
+    Use Carbon with @carbon/web-components.
+  </Card>
+  <Card title="Themes" icon="palette" href="/foundation/themes">
+    Learn about Carbon's built-in themes and theming system.
+  </Card>
+  <Card title="Sass API docs" icon="book-open" href="https://github.com/carbon-design-system/carbon/blob/main/packages/styles/docs/sass.md">
+    Full reference for all Sass entrypoints and utilities.
+  </Card>
+</CardGroup>

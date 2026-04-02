@@ -1,0 +1,87 @@
+---
+title: "Carbon Design System"
+description: "An open-source design system built by IBM — with working code, design tools, and human interface guidelines for building consistent enterprise UIs."
+---
+
+Carbon is IBM's open-source design system. It provides React and Web Components, Sass styles, design tokens, icons, and foundational elements — everything you need to build consistent, accessible, enterprise-grade user interfaces grounded in the IBM Design Language.
+
+<CardGroup cols={2}>
+  <Card title="React Quick Start" icon="react" href="/getting-started/react">
+    Install `@carbon/react` and build your first component in minutes
+  </Card>
+  <Card title="Web Components" icon="code" href="/getting-started/web-components">
+    Use Carbon in any framework with `@carbon/web-components`
+  </Card>
+  <Card title="Sass Styles" icon="palette" href="/getting-started/sass-styles">
+    Apply Carbon styles directly with `@carbon/styles`
+  </Card>
+  <Card title="Component Library" icon="grid-2" href="/components/overview">
+    Browse 100+ accessible, production-ready components
+  </Card>
+</CardGroup>
+
+## What's in Carbon
+
+Carbon is a monorepo of layered packages. The two flagship libraries — `@carbon/react` and `@carbon/web-components` — build on shared foundational packages for styles, tokens, and assets.
+
+<CardGroup cols={3}>
+  <Card title="Components" icon="puzzle-piece" href="/components/overview">
+    Buttons, forms, data tables, modals, and much more
+  </Card>
+  <Card title="Foundation" icon="layer-group" href="/foundation/colors">
+    Colors, themes, typography, grid, spacing, motion
+  </Card>
+  <Card title="Icons & Pictograms" icon="icons" href="/foundation/icons">
+    2000+ IBM icons and pictograms for React and web
+  </Card>
+</CardGroup>
+
+## Get started
+
+<Steps>
+  <Step title="Install the package">
+    Add `@carbon/react` (or `@carbon/web-components`) to your project.
+
+    ```bash
+    npm install @carbon/react
+    ```
+  </Step>
+  <Step title="Import styles">
+    Import Carbon's stylesheet at the root of your application.
+
+    ```scss
+    @use '@carbon/react';
+    ```
+  </Step>
+  <Step title="Use a component">
+    Import and render any Carbon component.
+
+    ```tsx
+    import { Button } from '@carbon/react';
+
+    export default function App() {
+      return <Button>Get started</Button>;
+    }
+    ```
+  </Step>
+  <Step title="Explore the system">
+    Browse the [component library](/components/overview), learn about [theming](/guides/theming), and explore [foundational tokens](/foundation/colors).
+  </Step>
+</Steps>
+
+## Packages at a glance
+
+| Package | Description |
+|---|---|
+| [`@carbon/react`](/packages/carbon-react) | React components and styles |
+| [`@carbon/web-components`](/packages/web-components) | Web Components for any framework |
+| [`@carbon/styles`](/packages/styles) | Sass styles for all components |
+| [`@carbon/themes`](/packages/themes) | Color design tokens (White, G10, G90, G100) |
+| [`@carbon/colors`](/packages/colors) | IBM Design Language color palette |
+| [`@carbon/type`](/packages/type) | Typography scale tokens and IBM Plex utilities |
+| [`@carbon/grid`](/packages/grid) | 16-column responsive grid system |
+| [`@carbon/icons-react`](/packages/icons) | 2000+ React icon components |
+
+<Info>
+  Looking for Angular, Svelte, or Vue? Carbon has community-maintained libraries for those frameworks too. See the [README](https://github.com/carbon-design-system/carbon) for links.
+</Info>

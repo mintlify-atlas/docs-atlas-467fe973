@@ -1,0 +1,107 @@
+---
+title: "Components overview"
+description: Browse Carbon's 100+ accessible UI components built on the IBM Design Language.
+---
+
+Carbon provides a comprehensive library of accessible, production-ready UI components built to the [IBM Design Language](https://www.ibm.com/design/language/). Every component ships with full keyboard navigation, screen-reader support, and ARIA attributes baked in.
+
+## Component categories
+
+<CardGroup cols={2}>
+  <Card title="Buttons" icon="cursor-click" href="/components/buttons">
+    Button, IconButton, MenuButton, ButtonSet — all action-triggering elements.
+  </Card>
+  <Card title="Forms" icon="text-input" href="/components/forms">
+    TextInput, Select, Dropdown, Checkbox, RadioButton, DatePicker, and form layout helpers.
+  </Card>
+  <Card title="Navigation" icon="compass" href="/components/navigation">
+    Tabs, Breadcrumb, Pagination, UIShell, ContentSwitcher, TreeView, and Link.
+  </Card>
+  <Card title="Data display" icon="table" href="/components/data-display">
+    DataTable, StructuredList, Accordion, Tag, ContainedList, and list components.
+  </Card>
+  <Card title="Feedback" icon="bell" href="/components/feedback">
+    Notifications, Loading, InlineLoading, ProgressBar, and ProgressIndicator.
+  </Card>
+  <Card title="Overlays" icon="layers" href="/components/overlays">
+    Modal, Tooltip, Popover, Toggletip, OverflowMenu, and ContextMenu.
+  </Card>
+</CardGroup>
+
+## Installation
+
+<CodeGroup>
+```bash npm
+npm install @carbon/react
+```
+
+```bash yarn
+yarn add @carbon/react
+```
+
+```bash pnpm
+pnpm add @carbon/react
+```
+</CodeGroup>
+
+Import components and styles:
+
+```tsx
+import { Button, TextInput, Modal } from '@carbon/react';
+import '@carbon/react/index.scss';
+```
+
+## Feature flags and experimental components
+
+Carbon uses feature flags to deliver preview and experimental functionality before it becomes stable. Enable flags via the `FeatureFlags` provider:
+
+```tsx
+import { FeatureFlags } from '@carbon/react';
+
+function App() {
+  return (
+    <FeatureFlags
+      flags={{
+        'enable-v12-tile-default-icons': true,
+        'enable-dialog-element': true,
+      }}
+    >
+      <YourApp />
+    </FeatureFlags>
+  );
+}
+```
+
+<Note>
+  Experimental props are marked with **Experimental** in JSDoc comments and may change between minor versions. Stable props follow semantic versioning.
+</Note>
+
+## Skeleton states
+
+Most Carbon components ship with a `.Skeleton` sub-component for use during data loading. Skeletons preserve the layout shape while content is fetched.
+
+```tsx
+import { ButtonSkeleton, TextInputSkeleton, DataTableSkeleton } from '@carbon/react';
+
+// Renders a placeholder matching the real component's shape
+<TextInputSkeleton />
+<ButtonSkeleton />
+<DataTableSkeleton columnCount={5} rowCount={10} />
+```
+
+Components with skeleton variants include: `Button`, `TextInput`, `Select`, `Dropdown`, `Checkbox`, `RadioButton`, `Tabs`, `Accordion`, `DataTable`, `Tag`, `Breadcrumb`, `Pagination`, `StructuredList`, and more.
+
+## Theming and layers
+
+Carbon uses a token-based theming system. Wrap sections in `<Layer>` to automatically step through the token hierarchy, which is especially useful for cards and modals:
+
+```tsx
+import { Layer } from '@carbon/react';
+
+<Layer>
+  {/* Components here use layer-1 tokens */}
+  <Layer>
+    {/* Components here use layer-2 tokens */}
+  </Layer>
+</Layer>
+```

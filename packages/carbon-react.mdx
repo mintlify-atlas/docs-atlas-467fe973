@@ -1,0 +1,287 @@
+---
+title: "@carbon/react"
+description: React components for the Carbon Design System — the primary package for building Carbon-powered React applications.
+---
+
+`@carbon/react` is the main entry point for building React applications with the Carbon Design System. It bundles components, styles (re-exported from `@carbon/styles`), and icons (re-exported from `@carbon/icons-react`) into a single package.
+
+**Current version:** `1.104.0`
+
+## Installation
+
+<CodeGroup>
+
+```bash npm
+npm install @carbon/react
+```
+
+```bash yarn
+yarn add @carbon/react
+```
+
+```bash pnpm
+pnpm add @carbon/react
+```
+
+</CodeGroup>
+
+## Peer dependencies
+
+`@carbon/react` requires the following peer dependencies:
+
+| Package      | Version range                                      |
+| ------------ | -------------------------------------------------- |
+| `react`      | `^16.8.6 \|\| ^17.0.1 \|\| ^18.2.0 \|\| ^19.0.0` |
+| `react-dom`  | `^16.8.6 \|\| ^17.0.1 \|\| ^18.2.0 \|\| ^19.0.0` |
+| `react-is`   | `^16.13.1 \|\| ^17.0.2 \|\| ^18.3.1 \|\| ^19.0.0` |
+| `sass`       | `^1.33.0`                                          |
+
+<Note>
+  `sass` refers to [Dart Sass](https://www.npmjs.com/package/sass). The legacy
+  `node-sass` package is not supported.
+</Note>
+
+## Setting up styles
+
+You must configure your bundler to handle Sass (`.scss`) files. Once Sass is available, import Carbon styles in your main stylesheet:
+
+<Tabs>
+  <Tab title="Full import">
+    ```scss
+    // Bring in all Carbon styles
+    @use '@carbon/react';
+    ```
+  </Tab>
+  <Tab title="Per-component import">
+    ```scss
+    // Only bring in the styles you need
+    @use '@carbon/styles/scss/reset';
+    @use '@carbon/react/scss/components/button';
+    @use '@carbon/react/scss/components/modal';
+    @use '@carbon/react/scss/components/data-table';
+    ```
+  </Tab>
+</Tabs>
+
+<Tip>
+  Configure Sass to include `node_modules` in its `includePaths` option so that
+  Carbon's `@use` rules resolve correctly.
+</Tip>
+
+### Theming with Sass
+
+You can override the default White theme by passing a different theme to the `$theme` config variable:
+
+```scss
+@use '@carbon/styles/scss/themes';
+@use '@carbon/styles/scss/theme' with (
+  $theme: themes.$g100
+);
+
+@use '@carbon/react';
+```
+
+## `'use client'` directive
+
+The `@carbon/react` index entry point starts with `'use client'`. This means the
+entire component library is compatible with React Server Components (RSC) as
+shipped — you do not need to add your own `'use client'` boundary for most
+usage. When importing individual components in a Next.js App Router project the
+directive is already present.
+
+<Info>
+  If you are using a bundler that does not understand the `'use client'`
+  directive you can safely ignore or strip it.
+</Info>
+
+## Basic usage
+
+```tsx
+import { Button } from '@carbon/react';
+
+function MyComponent() {
+  return <Button>Click me</Button>;
+}
+```
+
+## Component categories
+
+`@carbon/react` exports components organized by category. The following tables list key stable exports.
+
+### Actions & inputs
+
+| Export | Description |
+| ------ | ----------- |
+| `Button`, `ButtonSet` | Primary action trigger |
+| `Checkbox`, `CheckboxGroup` | Boolean selection |
+| `ComboBox` | Searchable single-select |
+| `DatePicker`, `DatePickerInput` | Calendar date selection |
+| `Dropdown` | Single-select list |
+| `FileUploader` | File upload control |
+| `MultiSelect` | Multi-select list |
+| `NumberInput` | Numeric input field |
+| `PasswordInput` | Masked text input |
+| `RadioButton`, `RadioButtonGroup` | Mutually exclusive selection |
+| `Search` | Search input |
+| `Select`, `SelectItem`, `SelectItemGroup` | Native select element |
+| `Slider` | Range input |
+| `TextArea` | Multi-line text input |
+| `TextInput` | Single-line text input |
+| `TimePicker`, `TimePickerSelect` | Time entry |
+| `Toggle` | On/off switch |
+
+### Navigation & structure
+
+| Export | Description |
+| ------ | ----------- |
+| `Accordion`, `AccordionItem` | Collapsible sections |
+| `Breadcrumb` | Hierarchical navigation trail |
+| `ContentSwitcher`, `Switch` | Tab-like view switcher |
+| `Grid`, `Column` | FlexGrid layout primitives |
+| `Pagination`, `PaginationNav` | Page navigation |
+| `ProgressIndicator` | Step-by-step flow indicator |
+| `Tabs`, `Tab`, `TabContent` | Tabbed panels |
+| `TreeView` | Hierarchical tree structure |
+| `UIShell` | App shell (header, sidenav, etc.) |
+
+### Feedback & status
+
+| Export | Description |
+| ------ | ----------- |
+| `InlineLoading` | Inline progress indicator |
+| `Loading` | Full-page/overlay spinner |
+| `Notification` | Toasts, banners, inline alerts |
+| `ProgressBar` | Horizontal progress bar |
+
+### Overlays
+
+| Export | Description |
+| ------ | ----------- |
+| `ComposedModal` | Controlled modal dialog |
+| `Modal`, `ModalWrapper` | Standard modal |
+| `OverflowMenu`, `OverflowMenuItem` | Contextual action menu |
+| `Popover` | Floating content container |
+| `Tooltip` | Informational tooltip |
+| `Toggletip` | Interactive tooltip |
+
+### Data display
+
+| Export | Description |
+| ------ | ----------- |
+| `DataTable`, `DataTableSkeleton` | Full-featured data table |
+| `ContainedList` | Structured list with header |
+| `StructuredList` | Simple key-value rows |
+| `Tag` | Labelling chip |
+| `Tile`, `TileGroup` | Selectable tile |
+
+### AI components
+
+| Export | Description |
+| ------ | ----------- |
+| `AILabel`, `AILabelContent`, `AILabelActions` | AI explainability label |
+| `AISkeletonText`, `AISkeletonIcon`, `AISkeletonPlaceholder` | AI loading skeletons |
+
+## Fluid (high-density) components
+
+Fluid variants use the full available width with no label gap. They are exported
+with both a stable name and legacy `unstable__` / `preview__` aliases.
+
+```tsx
+import { FluidTextInput, FluidDropdown } from '@carbon/react';
+
+function DenseForm() {
+  return (
+    <>
+      <FluidTextInput labelText="Name" id="name" />
+      <FluidDropdown
+        id="role"
+        titleText="Role"
+        label="Select role"
+        items={['Admin', 'Editor', 'Viewer']}
+      />
+    </>
+  );
+}
+```
+
+Available fluid components include: `FluidComboBox`, `FluidDatePicker`,
+`FluidDropdown`, `FluidMultiSelect`, `FluidNumberInput`, `FluidPasswordInput`,
+`FluidSearch`, `FluidSelect`, `FluidTextArea`, `FluidTextInput`,
+`FluidTimePicker`.
+
+## Experimental exports
+
+Components that are still stabilising are exported with the `unstable__` or
+`preview__` prefix. These follow a dual-alias pattern: the clean name is the
+canonical export; the prefixed names are temporary aliases kept until v12.
+
+```tsx
+// Page-level header (preview-stage)
+import { preview__PageHeader as PageHeader } from '@carbon/react';
+
+// Overflow menu v2 (preview-stage)
+import { preview_OverflowMenuV2 as OverflowMenuV2 } from '@carbon/react';
+```
+
+<Warning>
+  Exports prefixed with `unstable__` or `preview__` are subject to breaking
+  changes in minor versions. Prefer the unprefixed name where available.
+</Warning>
+
+## Feature flags
+
+Carbon ships opt-in features behind feature flags. Wrap your application with
+the `FeatureFlags` provider to enable them:
+
+```tsx
+import { FeatureFlags, Button } from '@carbon/react';
+
+function App() {
+  return (
+    <FeatureFlags enableV12TileDefaultIcons enableV12Overflowmenu>
+      <Button>Example</Button>
+    </FeatureFlags>
+  );
+}
+```
+
+You can also read flag state in your own components:
+
+```tsx
+import { useFeatureFlag } from '@carbon/react';
+
+function MyComponent() {
+  const isEnabled = useFeatureFlag('enable-v12-tile-default-icons');
+  return <div>{isEnabled ? 'New behaviour' : 'Legacy behaviour'}</div>;
+}
+```
+
+## Icons
+
+Icons are re-exported from `@carbon/icons-react` through a dedicated sub-path:
+
+```tsx
+import { Add, TrashCan, Settings } from '@carbon/react/icons';
+
+function Toolbar() {
+  return (
+    <button>
+      <Add aria-label="Add item" />
+    </button>
+  );
+}
+```
+
+## TypeScript
+
+Type declarations are included. If you hit issues with untyped components, add
+`skipLibCheck: true` to your `tsconfig.json` while the migration to full
+TypeScript coverage continues:
+
+```json
+{
+  "compilerOptions": {
+    "skipLibCheck": true
+  }
+}
+```
